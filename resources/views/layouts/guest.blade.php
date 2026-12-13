@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-view-mode="{{ $arkViewMode ?? 'web' }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ config('app.name', 'ARK RPG') }} - @yield('title', 'Acesso')</title>
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.ark-head')
+    @if(file_exists(public_path('build/manifest.json')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <link rel="stylesheet" href="{{ asset('build/app.css') }}">
+        <script src="{{ asset('build/app.js') }}" defer></script>
+    @endif
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-black text-gray-200" style="background-image: radial-gradient(circle at 20% 30%, #0a1a1a 0%, #030808 100%);">
+<body class="font-sans antialiased bg-black text-gray-200 {{ ($isMobileView ?? false) ? 'mobile-body guest-mobile' : '' }}" style="background-image: radial-gradient(circle at 20% 30%, #0a1a1a 0%, #030808 100%);">
     <div class="min-h-screen flex flex-col">
         {{-- Header simplificado para visitantes --}}
         <header class="py-6 px-4 border-b border-cyan-500/20 bg-black/40 backdrop-blur-sm">
@@ -40,6 +44,7 @@
             </p>
         </footer>
     </div>
+    @include('partials.ark-scripts')
     @stack('scripts')
 </body>
 </html>

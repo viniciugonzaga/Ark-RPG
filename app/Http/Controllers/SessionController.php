@@ -56,7 +56,11 @@ class SessionController extends Controller
         @ini_set('output_buffering', '0');
         @ini_set('implicit_flush', '1');
         @set_time_limit(0);
-        @apache_setenv('no-gzip', '1');
+        // apache_setenv só existe no mod_php do Apache. Na Hostinger (LiteSpeed)
+        // a chamada direta gerava erro fatal e o SSE caía sempre no polling.
+        if (function_exists('apache_setenv')) {
+            @apache_setenv('no-gzip', '1');
+        }
 
         while (ob_get_level() > 0) { @ob_end_clean(); }
 

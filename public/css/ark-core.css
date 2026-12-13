@@ -1,0 +1,183 @@
+/* =============================================================================
+   ARK v3 — Núcleo visual compartilhado (web + mobile)
+   Arquivo estático: não depende do build do Vite.
+   Paleta: ciano #00f2ff · #4deaff · #a2ffff · menta #b6fff3 · âmbar #fbbf24
+   ========================================================================== */
+:root {
+    --ark-c1: #00f2ff;
+    --ark-c2: #4deaff;
+    --ark-c3: #a2ffff;
+    --ark-c4: #b6fff3;
+    --ark-amber: #fbbf24;
+    --ark-red: #f87171;
+    --ark-bg: #050708;
+}
+
+/* -----------------------------------------------------------------------------
+   NAVBAR (desktop)
+   -------------------------------------------------------------------------- */
+.ark-nav {
+    background: linear-gradient(180deg, rgba(0,0,0,.96), rgba(3,12,14,.94));
+    border-bottom: 1px solid rgba(0,242,255,.22);
+    box-shadow: 0 0 22px rgba(0,242,255,.10);
+    backdrop-filter: blur(8px);
+}
+.ark-nav-scan {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--ark-c1), var(--ark-c4), var(--ark-c1), transparent);
+    background-size: 200% 100%;
+    animation: arkNavScan 4s linear infinite;
+    opacity: .75;
+}
+@keyframes arkNavScan { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+.ark-nav-link {
+    position: relative; display: inline-flex; align-items: center;
+    height: 100%; padding: 0 1rem;
+    font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+    color: #9aa7ad;                         /* inativo: cinza claro legível */
+    text-decoration: none; white-space: nowrap;
+    transition: color .25s ease, text-shadow .25s ease;
+    outline: none;
+}
+.ark-nav-link-label { position: relative; z-index: 1; }
+/* brilho de fundo no hover */
+.ark-nav-link::before {
+    content: ''; position: absolute; left: 8px; right: 8px; top: 50%; height: 34px; transform: translateY(-50%) scaleX(.6);
+    border-radius: 10px; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(0,242,255,.16), transparent 70%);
+    transition: opacity .25s ease, transform .25s ease;
+}
+/* linha inferior */
+.ark-nav-link::after {
+    content: ''; position: absolute; left: 1rem; right: 1rem; bottom: 0; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--ark-c2), var(--ark-c4));
+    box-shadow: 0 0 10px var(--ark-c1);
+    transform: scaleX(0); transform-origin: center; transition: transform .3s cubic-bezier(.2,.9,.3,1.2);
+}
+.ark-nav-link:hover, .ark-nav-link:focus-visible {
+    color: var(--ark-c3);
+    text-shadow: 0 0 10px rgba(0,242,255,.45);
+}
+.ark-nav-link:hover::before, .ark-nav-link:focus-visible::before { opacity: 1; transform: translateY(-50%) scaleX(1); }
+.ark-nav-link:hover::after, .ark-nav-link:focus-visible::after { transform: scaleX(.55); }
+
+/* ATIVO: ciano claro e brilhante (antes: roxo + texto escuro) */
+.ark-nav-link.is-active {
+    color: #e9feff;
+    text-shadow: 0 0 12px rgba(0,242,255,.75), 0 0 2px rgba(255,255,255,.6);
+}
+.ark-nav-link.is-active::before { opacity: 1; transform: translateY(-50%) scaleX(1); background: radial-gradient(ellipse at center, rgba(0,242,255,.22), transparent 72%); }
+.ark-nav-link.is-active::after { transform: scaleX(1); }
+
+/* Variantes de sessão */
+.ark-nav-link.is-session { color: var(--ark-amber); }
+.ark-nav-link.is-session::after { background: linear-gradient(90deg, #f59e0b, #fde68a); box-shadow: 0 0 10px #f59e0b; transform: scaleX(1); }
+.ark-nav-link.is-master { color: var(--ark-c4); }
+.ark-nav-link.is-master::after { background: linear-gradient(90deg, #10b981, var(--ark-c4)); box-shadow: 0 0 10px #10b981; transform: scaleX(1); }
+
+.ark-nav-profile {
+    border-color: rgba(0,242,255,.4) !important; color: #d1d5db;
+    box-shadow: 0 0 14px rgba(0,242,255,.35);
+    transition: box-shadow .25s ease, color .25s ease;
+}
+.ark-nav-profile:hover { color: var(--ark-c3); box-shadow: 0 0 22px rgba(0,242,255,.6); transform: none; }
+
+/* Menu suspenso */
+.ark-dropdown-link { color: #d1d5db; }
+.ark-dropdown-link:hover, .ark-dropdown-link:focus { color: var(--ark-c3); background: rgba(0,242,255,.08); }
+
+/* Menu hambúrguer (telas pequenas na versão web) */
+.ark-nav-mlink {
+    display: block; width: 100%; padding: .7rem 1rem .7rem 1.1rem; text-align: start;
+    font-size: .9rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    color: #9aa7ad; border-left: 3px solid transparent;
+    transition: all .2s ease;
+}
+.ark-nav-mlink:hover { color: var(--ark-c3); background: rgba(0,242,255,.05); border-left-color: rgba(0,242,255,.4); }
+.ark-nav-mlink.is-active {
+    color: #e9feff; background: linear-gradient(90deg, rgba(0,242,255,.14), transparent);
+    border-left-color: var(--ark-c1); text-shadow: 0 0 10px rgba(0,242,255,.6);
+}
+
+/* Botões da navbar não "pulam" com o hover global do layout */
+.ark-nav button:hover, .ark-nav a:hover { transform: none; }
+
+/* -----------------------------------------------------------------------------
+   TELA DE CARREGAMENTO (primeira visita) + BARRA DE PROGRESSO (navegação)
+   -------------------------------------------------------------------------- */
+#global-loader {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #0a1a1a 0%, #000 100%);
+    transition: opacity .45s ease, visibility .45s ease;
+}
+#global-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.ark-loader-logo { width: 96px; height: 96px; position: relative; }
+.ark-loader-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(0,242,255,.55)); animation: arkLoaderPulse 1.8s ease-in-out infinite; }
+.ark-loader-ring { position: absolute; inset: -18px; border-radius: 50%; border: 2px solid rgba(0,242,255,.12); border-top-color: var(--ark-c1); animation: arkSpin 1s linear infinite; }
+.ark-loader-ring.r2 { inset: -30px; border-width: 1px; border-top-color: transparent; border-bottom-color: rgba(182,255,243,.6); animation-duration: 2.4s; animation-direction: reverse; }
+.ark-loader-text { margin-top: 2.6rem; font-size: 10px; letter-spacing: .35em; text-transform: uppercase; color: #67e8f9; }
+.ark-loader-bar { margin-top: 1rem; width: 180px; height: 2px; background: #1f2937; border-radius: 2px; overflow: hidden; }
+.ark-loader-bar span { display: block; width: 45%; height: 100%; background: linear-gradient(90deg, var(--ark-c1), var(--ark-c4)); animation: arkLoaderBar 1.2s ease-in-out infinite; }
+@keyframes arkLoaderPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.94); opacity: .8; } }
+@keyframes arkLoaderBar { from { transform: translateX(-110%); } to { transform: translateX(250%); } }
+@keyframes arkSpin { to { transform: rotate(360deg); } }
+
+#ark-progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 10002; pointer-events: none;
+    background: linear-gradient(90deg, var(--ark-c1), var(--ark-c4), var(--ark-c1));
+    box-shadow: 0 0 12px var(--ark-c1), 0 0 4px #fff;
+    opacity: 0; transition: width .25s ease, opacity .3s ease;
+}
+#ark-progress.is-on { opacity: 1; }
+#ark-progress::after {
+    content: ''; position: absolute; right: 0; top: -3px; width: 90px; height: 9px;
+    background: radial-gradient(ellipse at right, rgba(0,242,255,.9), transparent 70%);
+}
+
+/* Overlay leve ao trocar de página (aparece só se demorar) */
+#ark-nav-overlay {
+    position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+    background: rgba(0,0,0,.35); backdrop-filter: blur(2px);
+    opacity: 0; transition: opacity .25s ease;
+    display: flex; align-items: center; justify-content: center;
+}
+#ark-nav-overlay.is-on { opacity: 1; pointer-events: auto; }
+#ark-nav-overlay .ark-mini-spinner { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(0,242,255,.15); border-top-color: var(--ark-c1); animation: arkSpin .8s linear infinite; box-shadow: 0 0 20px rgba(0,242,255,.3); }
+
+/* Skeleton (carregamento de fichas/listas) */
+.ark-skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(0,242,255,.10) 37%, rgba(255,255,255,.04) 63%);
+    background-size: 400% 100%; animation: arkSkeleton 1.3s ease infinite; border-radius: 10px;
+}
+@keyframes arkSkeleton { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* Imagens: fade-in suave quando carregam */
+img.ark-fade { opacity: 0; transition: opacity .4s ease; }
+img.ark-fade.is-loaded { opacity: 1; }
+
+/* -----------------------------------------------------------------------------
+   PERFORMANCE
+   -------------------------------------------------------------------------- */
+/* Seções fora da tela não são renderizadas até chegarem perto */
+.ark-cv { content-visibility: auto; contain-intrinsic-size: 1px 600px; }
+
+/* Sem JS a animação de entrada não deixa nada invisível */
+html:not(.js-anim) .ark-card, html:not(.js-anim) .ark-panel, html:not(.js-anim) .ark-title { opacity: 1 !important; transform: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    #particles-canvas { display: none; }
+}
+
+/* Botão "Versão" no rodapé */
+.ark-view-switch {
+    display: inline-flex; align-items: center; gap: .4rem; margin-top: .75rem;
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #9ca3af;
+    padding: .35rem .8rem; border-radius: 999px; border: 1px solid rgba(0,242,255,.25);
+}
+.ark-view-switch:hover { color: var(--ark-c3); border-color: var(--ark-c1); }
+
+/* Avisos flutuantes começam ocultos (o atributo hidden precisa vencer o display inline) */
+#ark-update-toast[hidden], #ark-view-toast[hidden] { display: none !important; }

@@ -1,26 +1,13 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-view-mode="web">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', config('app.name', 'ARK RPG'))</title>
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
 
-    {{-- ============================================================ --}}
-    {{-- PWA — Meta tags, Manifest e Ícones                            --}}
-    {{-- ============================================================ --}}
-    <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#00f2ff">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="ARK RPG">
-    <link rel="apple-touch-icon" href="/icons/apple-icon-180.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/manifest-icon-192.maskable.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/icons/manifest-icon-512.maskable.png">
-    {{-- ============================================================ --}}
+    {{-- PWA, fontes, CSS núcleo e detector de tela (web x mobile) --}}
+    @include('partials.ark-head')
 
     @if(file_exists(public_path('build/manifest.json')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -331,7 +318,7 @@
         }
     </style>
 </head>
-<body>
+<body class="web-body">
 
     <canvas id="particles-canvas"></canvas>
 
@@ -362,15 +349,16 @@
             <div class="footer-content">
                 <div class="flex justify-center gap-6 mb-4 flex-wrap">
                     <span class="text-sm uppercase tracking-wider">Ark-Rpg</span>
-                    <span class="text-sm uppercase tracking-wider">VERSÃO 2.6.7</span>
+                    <span class="text-sm uppercase tracking-wider">VERSÃO {{ config('ark.version') }}</span>
                 </div>
                 <p class="text-xs uppercase tracking-wider">
                     &copy; {{ date('Y') }} ARK RPG —
                     <span class="highlight">Todos os direitos reservados</span>
                 </p>
                 <div class="mt-3 text-[10px] text-gray-400 tracking-widest">
-                    SISTEMA RPG-ARK v2.6.7
+                    SISTEMA RPG-ARK v{{ config('ark.version') }}
                 </div>
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'mobile']) }}" class="ark-view-switch" data-no-prefetch>📱 Versão mobile</a>
             </div>
         </footer>
 
@@ -378,52 +366,15 @@
             <div class="text-4xl mb-2 text-blue-300" id="dadoResultado"></div>
             <div class="tracking-[0.2em] uppercase text-blue-200">Sincronizando Dados...</div>
         </div>
-        <audio id="somDado" src="/sons/dado.mp3" preload="auto"></audio>
+        <audio id="somDado" src="/sons/dado.mp3" preload="none"></audio>
     </div>
+
+    @include('partials.ark-scripts')
 
     @stack('scripts')
 
     <script>
         (function() {
-            const canvas = document.getElementById('particles-canvas');
-            const ctx = canvas.getContext('2d');
-            let width, height;
-            let particles = [];
-            const PARTICLE_COUNT = 180;
-            function resizeCanvas() {
-                width = window.innerWidth; height = window.innerHeight;
-                canvas.width = width; canvas.height = height;
-            }
-            function initParticles() {
-                particles = [];
-                for (let i = 0; i < PARTICLE_COUNT; i++) {
-                    particles.push({
-                        x: Math.random() * width, y: Math.random() * height,
-                        radius: Math.random() * 2 + 1,
-                        speedY: Math.random() * 1.2 + 0.4,
-                        alpha: Math.random() * 0.6 + 0.2,
-                        colorShift: Math.random()
-                    });
-                }
-            }
-            function drawParticles() {
-                if (!ctx) return;
-                ctx.clearRect(0, 0, width, height);
-                for (let p of particles) {
-                    p.y -= p.speedY;
-                    if (p.y < 0) { p.y = height; p.x = Math.random() * width; }
-                    const progress = 1 - (p.y / height);
-                    const finalR = 255;
-                    const finalG = 255 - progress * 80;
-                    const finalB = 255 - progress * 40;
-                    ctx.fillStyle = `rgba(${finalR}, ${finalG}, ${finalB}, ${p.alpha})`;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
-                }
-                requestAnimationFrame(drawParticles);
-            }
-            window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
-            resizeCanvas(); initParticles(); drawParticles();
-
             const footer = document.querySelector('footer');
             const virusGlow = document.getElementById('virusGlow');
             const virusLines = document.getElementById('virusLines');
@@ -441,74 +392,29 @@
                     virusGlow.style.opacity = '0'; virusLines.style.opacity = '0';
                 }
             }
-            document.addEventListener('mousemove', updateVirusEffect);
+            // Limitado a 1x por quadro (antes recalculava a cada pixel de movimento)
+            let virusRaf = 0, lastEvt = null;
+            document.addEventListener('mousemove', (e) => {
+                lastEvt = e;
+                if (virusRaf) return;
+                virusRaf = requestAnimationFrame(() => { virusRaf = 0; updateVirusEffect(lastEvt); });
+            }, { passive: true });
         })();
 
+        @auth
+        // Mantém a sessão viva (só quando logado e com a aba visível)
         setInterval(() => {
-            fetch('/ping', { credentials: 'same-origin' })
-                .then(response => response.json())
-                .catch(err => console.warn('Keep-alive falhou', err));
+            if (document.hidden) return;
+            fetch('/ping', { credentials: 'same-origin' }).catch(() => {});
         }, 300000);
+        @endauth
     </script>
 
     {{-- ============================================================ --}}
     {{-- PWA — Registro do SW + API global de instalação               --}}
     {{--     (sempre ativo, independente de login)                     --}}
     {{-- ============================================================ --}}
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker
-                    .register('/sw.js', { scope: '/' })
-                    .then((reg) => {
-                        console.log('[PWA] Service Worker registrado:', reg.scope);
-                        reg.addEventListener('updatefound', () => {
-                            const newWorker = reg.installing;
-                            newWorker?.addEventListener('statechange', () => {
-                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    if (confirm('Nova versão do ARK disponível. Recarregar?')) {
-                                        newWorker.postMessage('SKIP_WAITING');
-                                        window.location.reload();
-                                    }
-                                }
-                            });
-                        });
-                    })
-                    .catch((err) => console.warn('[PWA] Falha ao registrar SW:', err));
-            });
-        }
-
-        window.__pwaDeferredPrompt = null;
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            window.__pwaDeferredPrompt = e;
-            window.dispatchEvent(new Event('pwa-prompt-available'));
-        });
-
-        window.__pwaIsStandalone = function() {
-            return window.matchMedia('(display-mode: standalone)').matches
-                || window.navigator.standalone === true;
-        };
-        window.__pwaIsIOS = function() {
-            const ua = navigator.userAgent || '';
-            return /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-        };
-
-        window.__pwaTriggerInstall = async function() {
-            const prompt = window.__pwaDeferredPrompt;
-            if (!prompt) return { outcome: 'unavailable' };
-            try {
-                prompt.prompt();
-                const { outcome } = await prompt.userChoice;
-                window.__pwaDeferredPrompt = null;
-                return { outcome };
-            } catch (err) {
-                console.warn('[PWA] Erro ao disparar prompt:', err);
-                return { outcome: 'error' };
-            }
-        };
-    </script>
+    @include('partials.pwa-globals')
 
     {{-- ============================================================ --}}
     {{-- PWA — Bolha de instalação (SOMENTE VISITANTES)                --}}

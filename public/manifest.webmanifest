@@ -9,8 +9,12 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0a0a0a",
-  "theme_color": "#00f2ff",
-  "categories": ["games", "entertainment", "utilities"],
+  "theme_color": "#050708",
+  "categories": [
+    "games",
+    "entertainment",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/icons/manifest-icon-192.maskable.png",
@@ -47,7 +51,7 @@
     {
       "name": "Minhas Fichas",
       "short_name": "Fichas",
-      "url": "/fichas",
+      "url": "/fichas?source=pwa",
       "icons": [
         {
           "src": "/icons/manifest-icon-192.maskable.png",
@@ -59,7 +63,7 @@
     {
       "name": "Rolagens",
       "short_name": "Rolagens",
-      "url": "/rolagens",
+      "url": "/rolagens?source=pwa",
       "icons": [
         {
           "src": "/icons/manifest-icon-192.maskable.png",
@@ -71,7 +75,7 @@
     {
       "name": "Criar Ficha",
       "short_name": "Nova Ficha",
-      "url": "/fichas/create",
+      "url": "/fichas/create?source=pwa",
       "icons": [
         {
           "src": "/icons/manifest-icon-192.maskable.png",
@@ -80,5 +84,10 @@
         }
       ]
     }
+  ],
+  "id": "/?source=pwa",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

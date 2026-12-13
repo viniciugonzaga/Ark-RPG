@@ -1,20 +1,18 @@
 <x-app-layout>
+    @php
+        $tema = \App\Support\ArkTheme::for($ficha->class_sub, $ficha->class_main);
+    @endphp
     <div class="fixed inset-0 -z-10">
-        <img id="bg-image" src="{{ $ficha->background_image ? route('media.show', $ficha->background_image) : asset('images/Fundo_edit.png') }}" alt="Background" class="w-full h-full object-cover opacity-40">
+        <img id="bg-image" src="{{ $ficha->background_image ? route('media.show', $ficha->background_image) : asset('images/'.$tema['fundo_create']) }}" alt="" class="w-full h-full object-cover opacity-40" decoding="async">
         <div class="absolute inset-0 bg-black/60"></div>
     </div>
 
+    <x-ficha-fx :tema="$tema" />
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap');
         .font-medieval { font-family: 'Cinzel', serif; }
 
-        :root {
-            --theme-primary: #00f2ff;
-            --theme-secondary: #4deaff;
-            --theme-glow: rgba(0, 242, 255, 0.5);
-            --theme-border: rgba(0, 242, 255, 0.3);
-            --theme-panel-bg: rgba(0, 242, 255, 0.05);
-        }
+        :root { {!! \App\Support\ArkTheme::cssVars($tema) !!} }
 
         .theme-text-primary { color: var(--theme-primary); }
         .theme-border-primary { border-color: var(--theme-primary); }
@@ -173,7 +171,7 @@
 }
     </style>
 
-    <div class="relative py-12 px-6 max-w-7xl mx-auto">
+    <div class="ficha-themed relative py-12 px-6 max-w-7xl mx-auto" data-pec="{{ $tema['slug'] }}" id="ficha-edit-root">
         <form action="{{ route('fichas.update', $ficha->id) }}" method="POST" enctype="multipart/form-data" id="edit-character-form">
             @csrf @method('PUT')
 
@@ -203,7 +201,7 @@
                 <div class="space-y-6 animate-fadeInUp" style="animation-delay: 0.1s">
                     <div class="ark-panel !p-4 relative overflow-hidden dna-overlay">
                         <div id="watermark-image-edit" class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none" 
-                             style="background-image: url('{{ asset('images/watermark_pegada.png') }}'); background-repeat: no-repeat; background-position: center;"></div>
+                             style="background-image: url('{{ asset('images/'.$tema['watermark']) }}'); background-repeat: no-repeat; background-position: center;"></div>
                         <label class="text-[10px] font-medieval font-black theme-text-primary block mb-3 uppercase tracking-widest">Pele (IMG)</label>
                        @if($ficha->image)
                         <img src="{{ route('media.show', $ficha->image) }}" class="w-full h-48 object-cover rounded-lg mb-4 border" style="border-color: var(--theme-border)">
@@ -271,11 +269,25 @@
                     <div class="ark-panel !p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div class="md:col-span-3">
                             <label class="text-[10px] font-medieval font-black theme-text-primary uppercase">Designação do Sobrevivente</label>
-                            <input type="text" name="name" value="{{ $ficha->name }}" class="ark-input w-full !text-2xl font-medieval font-black uppercase">
+                            <input type="text" name="name" value="{{ old('name', $ficha->name) }}" class="ark-input w-full !text-2xl font-medieval font-black uppercase">
                         </div>
                         <div>
                             <label class="text-[10px] font-medieval font-black theme-text-primary uppercase text-center block">Nível</label>
-                            <input type="number" name="level" value="{{ $ficha->level }}" class="ark-input w-full !text-2xl text-center font-medieval font-black">
+                            <input type="number" name="level" value="{{ old('level', $ficha->level) }}" class="ark-input w-full !text-2xl text-center font-medieval font-black">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="text-[10px] font-medieval font-black theme-text-primary uppercase">Título do Personagem <span class="text-gray-500 normal-case tracking-normal">(opcional)</span></label>
+                            <input type="text" name="titulo" id="titulo-input" maxlength="80" value="{{ old('titulo', $ficha->titulo) }}" placeholder='Ex: "Domador de Feras"' class="ark-input w-full font-medieval font-bold uppercase tracking-widest">
+                            <p class="text-[9px] text-gray-500 mt-1 uppercase tracking-widest">Aparece abaixo do nome, no visor do Cristal — e no PDF.</p>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-medieval font-black theme-text-primary uppercase text-center block">Idade</label>
+                            <input type="number" name="age" value="{{ old('age', $ficha->age) }}" class="ark-input w-full text-center font-medieval font-black">
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="ficha-titulo" id="titulo-preview" @if(!$ficha->titulo) style="display:none" @endif>
+                                <span class="ficha-titulo-gem"></span><span class="ficha-titulo-txt" id="titulo-preview-txt">{{ $ficha->titulo }}</span>
+                            </div>
                         </div>
                     </div>
 
@@ -395,15 +407,18 @@
                         </div>
                     </div>
 
+                    {{-- ARSENAL (armas) --}}
+                    @include('fichas._arsenal_editor', ['armas' => $ficha->armas])
+
                     {{-- Lore e Inventário --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="ark-panel !p-6">
                             <label class="text-[10px] font-medieval font-black theme-text-primary uppercase block mb-2">Histórico (Lore)</label>
-                            <textarea name="lore" class="ark-input w-full h-40 text-sm italic leading-relaxed">{{ $ficha->lore }}</textarea>
+                            <textarea name="lore" class="ark-input w-full h-40 text-sm italic leading-relaxed">{{ old('lore', $ficha->lore) }}</textarea>
                         </div>
                         <div class="ark-panel !p-6">
                             <label class="text-[10px] font-medieval font-black theme-text-primary uppercase block mb-2">Inventário</label>
-                            <textarea name="arsenal" class="ark-input w-full h-40 font-mono text-xs text-gray-300 text-left">{{ $ficha->arsenal }}</textarea>
+                            <textarea name="inventario" class="ark-input inventario-input w-full h-40 font-mono text-xs text-gray-300" placeholder="Itens, recursos, munição...">{{ old('inventario', $ficha->inventario_texto) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -412,72 +427,25 @@
     </div>
 
     <script>
-        const backgroundByPeculiaridade = {
-            'Padrão': 'Fundo_create_padrao.png',
-            'Caribidis': 'Fundo_create_caribidis.png',
-            'Pandora': 'Fundo_create_pandora.png',
-            'Pandemônio': 'Fundo_create_pandemonio.png',
-            'Argana': 'Fundo_create_argana.png',
-            'Cabibis': 'Fundo_create_cabibis.png',
-            'Hades': 'Fundo_create_hades.png',
-            'Abismo': 'Fundo_create_abismo.png',
-            'Hipnos': 'Fundo_create_hipnos.png'
-        };
+        // Mapas vindos do servidor (app/Support/ArkTheme.php) — nomes de arquivo corretos
+        const ARK_TEMAS = @json(\App\Support\ArkTheme::jsMap());
+        const themeColors = ARK_TEMAS.peculiaridades;
+        const backgroundByOrigin = ARK_TEMAS.fundoCreateOrigem;
+        const watermarkByOrigin = ARK_TEMAS.watermarkOrigem;
 
-        const backgroundByOrigin = {
-            'Gládio': 'Fundo_create_gladios.png',
-            'Iberos': 'Fundo_create_iberus.png',
-            'Orc': 'Fundo_create_orcs.png',
-            'Fungo': 'Fundo_create_fungos.png',
-            'Escarlate': 'Fundo_create_escarlate.png',
-            'Bandidos': 'Fundo_create_bandidos.png',
-            'Tormenta': 'Fundo_create_tormenta.png'
-        };
-
-        const themeColors = {
-            'Padrão': { primary: '#00f2ff', secondary: '#4deaff' },
-            'Caribidis': { primary: '#facc15', secondary: '#fde047' },
-            'Pandora': { primary: '#eab308', secondary: '#22c55e' },
-            'Pandemônio': { primary: '#991b1b', secondary: '#f43f5e' },
-            'Argana': { primary: '#3b82f6', secondary: '#1e3a8a' },
-            'Cabibis': { primary: '#f8fafc', secondary: '#93c5fd' },
-            'Hades': { primary: '#f97316', secondary: '#fbbf24' },
-            'Abismo': { primary: '#7e22ce', secondary: '#1e3a8a' },
-            'Hipnos': { primary: '#dc2626', secondary: '#93c5fd' }
-        };
-
-        const watermarkByPeculiaridade = {
-            'Padrão': 'watermark_pegada.png',
-            'Caribidis': 'watermark_pegada_caribidis.png',
-            'Pandora': 'watermark_pegada_pandora.png',
-            'Pandemônio': 'watermark_pegada_pandemonio.png',
-            'Argana': 'watermark_pegada_Argana.png',
-            'Cabibis': 'watermark_pegada_Cabibis.png',
-            'Hades': 'watermark_pegada_hades.png',
-            'Abismo': 'watermark_pegada_abismo.png',
-            'Hipnos': 'watermark_pegada_hipnos.png'
-        };
-
-        const watermarkByOrigin = {
-            'Humano': 'watermark_pegada.png',
-            'Morto-Vivo': 'watermark_pegada.png',
-            'Meio-Humano': 'watermark_pegada.png',
-            'Místico': 'watermark_pegada.png',
-            'Gládio': 'watermark_gladios.png',
-            'Iberos': 'watermark_iberus.png',
-            'Orc': 'watermark_orcs.png',
-            'Fungo': 'watermark_fungos.png',
-            'Escarlate': 'watermark_escarlate.png',
-            'Bandidos': 'watermark_bandidos.png',
-            'Tormenta': 'watermark_tormenta.png'
-        };
-
-        function setThemeEdit(primary, secondary) {
-            document.documentElement.style.setProperty('--theme-primary', primary);
-            document.documentElement.style.setProperty('--theme-secondary', secondary);
-            document.documentElement.style.setProperty('--theme-glow', primary + '80');
-            document.documentElement.style.setProperty('--theme-border', primary + '40');
-            document.documentElement.style.setProperty('--theme-panel-bg', primary + '0d');
+        function setThemeEdit(t) {
+            const r = document.documentElement.style;
+            r.setProperty('--theme-primary', t.primary);
+            r.setProperty('--theme-secondary', t.secondary);
+            r.setProperty('--theme-accent', t.accent);
+            r.setProperty('--theme-deep', t.deep);
+            r.setProperty('--theme-soft', t.soft);
+            r.setProperty('--theme-glow', t.primary + '80');
+            r.setProperty('--theme-border', t.primary + '40');
+            r.setProperty('--theme-panel-bg', t.primary + '0d');
+            const root = document.getElementById('ficha-edit-root');
+            if (root) root.dataset.pec = t.slug;
+            if (window.ArkFx && document.querySelector('.ark-fx')?.dataset.fx !== t.fx) window.ArkFx.set(t.fx, t);
         }
 
         function setBackgroundEdit(image) {
@@ -496,23 +464,31 @@
         }
 
         function updateAll() {
-            if (customBackgroundActive) {
-                return;
-            }
-
             const origin = document.getElementById('class_main_edit').value;
             const peculiaridade = document.getElementById('class_sub_edit').value;
+            const t = themeColors[peculiaridade] || themeColors['Padrão'];
 
-            const colors = themeColors[peculiaridade];
-            if (colors) setThemeEdit(colors.primary, colors.secondary);
+            // Cores e efeitos sempre acompanham a peculiaridade
+            setThemeEdit(t);
+            setWatermarkEdit(t.watermark || 'watermark_pegada.png');
 
-            const wm = watermarkByPeculiaridade[peculiaridade] || 'watermark_pegada.png';
-            setWatermarkEdit(wm);
-
-            let bg = backgroundByOrigin[origin];
-            if (!bg) bg = backgroundByPeculiaridade[peculiaridade] || 'Fundo_create_padrao.png';
-            setBackgroundEdit(bg);
+            // O fundo só troca se não houver tema personalizado
+            if (customBackgroundActive) return;
+            setBackgroundEdit(backgroundByOrigin[origin] || t.fundo_create || 'fundo_create_padrao.png');
         }
+
+        // Pré-visualização do título
+        (function () {
+            const inp = document.getElementById('titulo-input');
+            const box = document.getElementById('titulo-preview');
+            const txt = document.getElementById('titulo-preview-txt');
+            if (!inp) return;
+            inp.addEventListener('input', () => {
+                const v = inp.value.trim();
+                txt.textContent = v;
+                box.style.display = v ? '' : 'none';
+            });
+        })();
 
         document.addEventListener('DOMContentLoaded', updateAll);
 

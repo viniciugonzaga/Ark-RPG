@@ -29,7 +29,7 @@ return new class extends Migration
 
     private function hasIndex(string $table, string $indexName): bool
     {
-        $indexes = collect(\DB::select("SHOW INDEX FROM {$table}"))->pluck('Key_name')->unique();
-        return $indexes->contains($indexName);
+        // Portável (MySQL/SQLite). Antes usava "SHOW INDEX", exclusivo do MySQL.
+        return Schema::hasIndex($table, $indexName);
     }
 };

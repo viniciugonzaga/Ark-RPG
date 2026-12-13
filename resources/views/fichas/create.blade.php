@@ -1,20 +1,16 @@
 <x-app-layout>
+    @php $tema = \App\Support\ArkTheme::for('Padrão'); @endphp
     <div class="fixed inset-0 -z-10">
-        <img id="bg-image" src="{{ asset('images/fundo_create_padrao.png') }}" alt="Background" class="w-full h-full object-cover opacity-40">
+        <img id="bg-image" src="{{ asset('images/fundo_create_padrao.png') }}" alt="" class="w-full h-full object-cover opacity-40" decoding="async">
         <div class="absolute inset-0 bg-black/60"></div>
     </div>
 
+    <x-ficha-fx :tema="$tema" />
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap');
         .font-medieval { font-family: 'Cinzel', serif; }
 
-        :root {
-            --theme-primary: #00f2ff;
-            --theme-secondary: #4deaff;
-            --theme-glow: rgba(0, 242, 255, 0.5);
-            --theme-border: rgba(0, 242, 255, 0.3);
-            --theme-panel-bg: rgba(0, 242, 255, 0.05);
-        }
+        :root { {!! \App\Support\ArkTheme::cssVars($tema) !!} }
 
         .theme-text-primary { color: var(--theme-primary); }
         .theme-border-primary { border-color: var(--theme-primary); }
@@ -245,7 +241,7 @@
 @media (max-width: 300px)  { .atributos-container { max-width: 220px; } }
     </style>
 
-    <form action="{{ route('fichas.store') }}" method="POST" enctype="multipart/form-data" id="create-character-form" class="relative max-w-7xl mx-auto p-6 space-y-10 pb-20 text-gray-100">
+    <form action="{{ route('fichas.store') }}" method="POST" enctype="multipart/form-data" id="create-character-form" class="ficha-themed relative max-w-7xl mx-auto p-6 space-y-10 pb-20 text-gray-100" data-pec="padrao">
         @csrf
         {{-- FORMATOS ACEITOS: JPG, JPEG, PNG, WEBP, GIF, BMP --}}
         <input type="file" name="background_image" id="background-image-input" hidden
@@ -284,8 +280,16 @@
             <div class="lg:col-span-3 ark-panel !p-8 flex flex-col justify-center space-y-8">
                 <div class="relative">
                     <span class="absolute -top-6 left-0 text-[10px] text-cyan-500 font-bold tracking-widest uppercase italic">Nome do Sobrevivente</span>
-                    <input name="name" class="ark-input !text-4xl !py-4 w-full font-medieval font-black italic uppercase placeholder:text-cyan-900/50 border-x-0 border-t-0 border-b-2 !bg-transparent !rounded-none" 
+                    <input name="name" value="{{ old('name') }}" class="ark-input !text-4xl !py-4 w-full font-medieval font-black italic uppercase placeholder:text-cyan-900/50 border-x-0 border-t-0 border-b-2 !bg-transparent !rounded-none"
                            placeholder="NOME DO SOBREVIVENTE" required>
+                </div>
+
+                <div class="relative">
+                    <span class="absolute -top-5 left-0 text-[10px] theme-text-primary font-bold tracking-widest uppercase italic">Título <span class="text-gray-500 normal-case">(opcional)</span></span>
+                    <input name="titulo" id="titulo-input" maxlength="80" value="{{ old('titulo') }}"
+                           class="ark-input w-full font-medieval font-bold uppercase tracking-widest !bg-transparent"
+                           placeholder='Ex: "DOMADOR DE FERAS"'>
+                    <div class="ficha-titulo" id="titulo-preview" style="display:none"><span class="ficha-titulo-gem"></span><span class="ficha-titulo-txt" id="titulo-preview-txt"></span></div>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -366,7 +370,7 @@
             </div>
 
             <div class="atributos-container">
-                <img id="atributos-img" src="{{ asset('images/icon_atributos_ark.png') }}" alt="Árvore de Atributos" class="atributos-imagem">
+                <img id="atributos-img" src="{{ asset('images/icon_atributos_Ark.png') }}" alt="Árvore de Atributos" class="atributos-imagem">
                 <div id="bolha-for" class="atributo-bolha">
                     <span class="atributo-sigla">FOR</span>
                     <span class="atributo-valor" id="display-for">1</span>
@@ -458,12 +462,17 @@
         <div class="grid md:grid-cols-2 gap-8 animate-fadeInUp delay-600">
             <div class="ark-panel !p-8">
                 <h3 class="section-title">Registro de História</h3>
-                <textarea name="lore" class="ark-input w-full h-48 text-sm italic !bg-cyan-950/10" placeholder="Escreva a trajetória do sobrevivente..."></textarea>
+                <textarea name="lore" class="ark-input w-full h-48 text-sm italic !bg-cyan-950/10" placeholder="Escreva a trajetória do sobrevivente...">{{ old('lore') }}</textarea>
             </div>
             <div class="ark-panel !p-8">
                 <h3 class="section-title">Inventário</h3>
-                <textarea name="arsenal" class="ark-input w-full h-48 text-sm font-mono !bg-cyan-950/10 text-left" placeholder="Itens, armas e recursos..."></textarea>
+                <textarea name="inventario" class="ark-input inventario-input w-full h-48 text-sm font-mono !bg-cyan-950/10" placeholder="Itens, recursos, munição...">{{ old('inventario') }}</textarea>
             </div>
+        </div>
+
+        {{-- ARSENAL (armas) --}}
+        <div class="animate-fadeInUp">
+            @include('fichas._arsenal_editor', ['armas' => []])
         </div>
 
         {{-- STATUS VITAIS --}}
@@ -487,77 +496,14 @@
 
     <script>
         // ========== MAPEAMENTOS ==========
-        const backgroundByPeculiaridade = {
-            'Padrão': 'Fundo_create_padrao.png',
-            'Caribidis': 'Fundo_create_caribidis.png',
-            'Pandora': 'Fundo_create_pandora.png',
-            'Pandemônio': 'Fundo_create_pandemonio.png',
-            'Argana': 'Fundo_create_argana.png',
-            'Cabibis': 'Fundo_create_cabibis.png',
-            'Hades': 'Fundo_create_hades.png',
-            'Abismo': 'Fundo_create_abismo.png',
-            'Hipnos': 'Fundo_create_hipnos.png'
-        };
-
-        const backgroundByOrigin = {
-            'Gládio': 'Fundo_create_gladios.png',
-            'Iberos': 'Fundo_create_iberus.png',
-            'Orc': 'Fundo_create_orcs.png',
-            'Fungo': 'Fundo_create_fungos.png',
-            'Escarlate': 'Fundo_create_escarlate.png',
-            'Bandidos': 'Fundo_create_bandidos.png',
-            'Tormenta': 'Fundo_create_tormenta.png'
-        };
-
-        const themeColors = {
-            'Padrão': { primary: '#00f2ff', secondary: '#4deaff' },
-            'Caribidis': { primary: '#facc15', secondary: '#fde047' },
-            'Pandora': { primary: '#eab308', secondary: '#22c55e' },
-            'Pandemônio': { primary: '#991b1b', secondary: '#f43f5e' },
-            'Argana': { primary: '#3b82f6', secondary: '#1e3a8a' },
-            'Cabibis': { primary: '#f8fafc', secondary: '#93c5fd' },
-            'Hades': { primary: '#f97316', secondary: '#fbbf24' },
-            'Abismo': { primary: '#7e22ce', secondary: '#1e3a8a' },
-            'Hipnos': { primary: '#dc2626', secondary: '#93c5fd' }
-        };
-
-        const watermarkByPeculiaridade = {
-            'Padrão': 'watermark_pegada.png',
-            'Caribidis': 'watermark_pegada_caribidis.png',
-            'Pandora': 'watermark_pegada_pandora.png',
-            'Pandemônio': 'watermark_pegada_pandemonio.png',
-            'Argana': 'watermark_pegada_argana.png',
-            'Cabibis': 'watermark_pegada_cabibis.png',
-            'Hades': 'watermark_pegada_hades.png',
-            'Abismo': 'watermark_pegada_abismo.png',
-            'Hipnos': 'watermark_pegada_hipnos.png'
-        };
-
-        const watermarkByOrigin = {
-            'Humano': 'watermark_pegada.png',
-            'Morto-Vivo': 'watermark_pegada.png',
-            'Meio-Humano': 'watermark_pegada.png',
-            'Místico': 'watermark_pegada.png',
-            'Gládio': 'watermark_gladios.png',
-            'Iberos': 'watermark_iberus.png',
-            'Orc': 'watermark_orcs.png',
-            'Fungo': 'watermark_fungos.png',
-            'Escarlate': 'watermark_escarlate.png',
-            'Bandidos': 'watermark_bandidos.png',
-            'Tormenta': 'watermark_tormenta.png'
-        };
-
-        const atributosImages = {
-            'Padrão': 'icon_atributos_ark.png',
-            'Caribidis': 'icon_atributos_caribidis.png',
-            'Pandora': 'icon_atributos_pandora.png',
-            'Pandemônio': 'icon_atributos_pandemonio.png',
-            'Argana': 'icon_atributos_argano.png',
-            'Cabibis': 'icon_atributos_cabibis.png',
-            'Hades': 'icon_atributos_hades.png',
-            'Abismo': 'icon_atributos_abismo.png',
-            'Hipnos': 'icon_atributos_hipnos.png'
-        };
+        // Mapas vindos do servidor (app/Support/ArkTheme.php) — nomes de arquivo corretos
+        const ARK_TEMAS = @json(\App\Support\ArkTheme::jsMap());
+        const themeColors = ARK_TEMAS.peculiaridades;
+        const backgroundByOrigin = ARK_TEMAS.fundoCreateOrigem;
+        const watermarkByOrigin = ARK_TEMAS.watermarkOrigem;
+        const backgroundByPeculiaridade = Object.fromEntries(Object.entries(themeColors).map(([k, t]) => [k, t.fundo_create]));
+        const watermarkByPeculiaridade = Object.fromEntries(Object.entries(themeColors).map(([k, t]) => [k, t.watermark]));
+        const atributosImages = Object.fromEntries(Object.entries(themeColors).map(([k, t]) => [k, t.icone_atributos]));
 
         const posicoes = {
             'Padrão': {
@@ -626,12 +572,19 @@
         };
 
         // ========== FUNÇÕES ==========
-        function setTheme(primaryColor, secondaryColor) {
-            document.documentElement.style.setProperty('--theme-primary', primaryColor);
-            document.documentElement.style.setProperty('--theme-secondary', secondaryColor);
-            document.documentElement.style.setProperty('--theme-glow', `${primaryColor}80`);
-            document.documentElement.style.setProperty('--theme-border', `${primaryColor}40`);
-            document.documentElement.style.setProperty('--theme-panel-bg', `${primaryColor}0d`);
+        function setTheme(t) {
+            const r = document.documentElement.style;
+            r.setProperty('--theme-primary', t.primary);
+            r.setProperty('--theme-secondary', t.secondary);
+            r.setProperty('--theme-accent', t.accent);
+            r.setProperty('--theme-deep', t.deep);
+            r.setProperty('--theme-soft', t.soft);
+            r.setProperty('--theme-glow', `${t.primary}80`);
+            r.setProperty('--theme-border', `${t.primary}40`);
+            r.setProperty('--theme-panel-bg', `${t.primary}0d`);
+            const form = document.getElementById('create-character-form');
+            if (form) form.dataset.pec = t.slug;
+            if (window.ArkFx && document.querySelector('.ark-fx')?.dataset.fx !== t.fx) window.ArkFx.set(t.fx, t);
         }
 
         function setBackground(imageName) {
@@ -683,9 +636,9 @@
             const peculiaridade = select.value;
             const colors = themeColors[peculiaridade];
             if (colors) {
-                setTheme(colors.primary, colors.secondary);
+                setTheme(colors);
             }
-            const attrImg = atributosImages[peculiaridade] || 'icon_atributos_ark.png';
+            const attrImg = atributosImages[peculiaridade] || 'icon_atributos_Ark.png';
             setAtributosImage(attrImg);
             aplicarPosicoes(peculiaridade);
             updateBackgroundAndWatermark();
@@ -922,9 +875,19 @@
             `);
         }
 
-        window.onload = () => {
+        window.addEventListener('load', () => {
             if(document.getElementById('mutations-container').children.length === 0) addMutation();
             if(document.getElementById('powers-container').children.length === 0) addPower();
-        };
+        });
+
+        // Pré-visualização do título
+        (function () {
+            const inp = document.getElementById('titulo-input');
+            const box = document.getElementById('titulo-preview');
+            const txt = document.getElementById('titulo-preview-txt');
+            if (!inp) return;
+            const upd = () => { const v = inp.value.trim(); txt.textContent = v; box.style.display = v ? '' : 'none'; };
+            inp.addEventListener('input', upd); upd();
+        })();
     </script>
 </x-app-layout>

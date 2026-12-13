@@ -5,532 +5,361 @@
 </p>
 
 <h1 align="center">Ark RPG</h1>
-# Ark RPG
 
-Plataforma web completa para gerenciamento de campanhas, personagens e sessões de um RPG inspirado no universo de sobrevivência, evolução e exploração de **ARK: Survival Evolved**.
+Plataforma completa para fichas, rolagens e mesas em tempo real de um RPG de mesa inspirado no universo de sobrevivência, evolução e exploração de **ARK: Survival Evolved**. Disponível como **site**, **app mobile instalável (PWA)** e **programa de computador (Ark Desktop)** — todos com a mesma conta e as mesmas fichas.
 
-> **Aviso de direitos:** Projeto independente criado por fã. ARK: Survival Evolved e todos os seus elementos relacionados pertencem aos respectivos criadores e detentores de direitos. Este projeto não possui vínculo oficial com a desenvolvedora ou publicadora do jogo original.
+> **Aviso de direitos:** projeto independente criado por fã. ARK: Survival Evolved e todos os seus elementos pertencem aos respectivos criadores e detentores de direitos. Este projeto não possui vínculo oficial com a desenvolvedora ou publicadora do jogo.
 
-**Aplicação publicada:** [rpgark.com.br](https://rpgark.com.br)
+**Aplicação publicada:** [rpgark.com.br](https://rpgark.com.br) · **Versão atual:** 3.0.0 · **Ark Desktop:** [Releases](https://github.com/viniciugonzaga/Ark-RPG/releases/latest)
 
 ---
 
 ## Índice
 
-- [Visão Geral](#visão-geral)
-- [Destaques do Projeto](#destaques-do-projeto)
-- [Stack Tecnológica](#stack-tecnológica)
-- [Arquitetura](#arquitetura)
+- [Visão geral](#visão-geral)
+- [Novidades da v3.0](#novidades-da-v30)
 - [Funcionalidades](#funcionalidades)
+- [Versão web, mobile e desktop](#versão-web-mobile-e-desktop)
+- [Stack tecnológica](#stack-tecnológica)
+- [Arquitetura e pastas](#arquitetura-e-pastas)
 - [Rotas](#rotas)
-- [Modelo de Dados](#modelo-de-dados)
-- [Segurança e Autorização](#segurança-e-autorização)
-- [Frontend e Assets](#frontend-e-assets)
-- [Ambientes](#ambientes)
----
-
-## Visão Geral
-
-O **Ark RPG** é uma aplicação web desenvolvida em **Laravel 12** que centraliza toda a experiência de um sistema de RPG de mesa inspirado em ARK: Survival Evolved. O projeto foi criado para eliminar fichas físicas desorganizadas e oferecer uma plataforma profissional, intuitiva e imersiva para jogadores e mestres.
-
-Toda a identidade visual é original, com estética tecnológica, selvagem e futurista, incluindo:
-
-- Interface com temas dinâmicos por origem e peculiaridade de personagem.
-- Sistema de atributos com árvore visual interativa.
-- Elementos de DNA, scanlines e efeitos neón personalizados.
-- Ícones, sprites e imagens temáticas próprias.
+- [Modelo de dados](#modelo-de-dados)
+- [Fórmulas de dados](#fórmulas-de-dados)
+- [Temas de peculiaridade](#temas-de-peculiaridade)
+- [Desempenho](#desempenho)
+- [Segurança](#segurança)
+- [Publicação (Hostinger via Git)](#publicação-hostinger-via-git)
+- [Desenvolvimento local e testes](#desenvolvimento-local-e-testes)
+- [Histórico de versões](#histórico-de-versões)
 
 ---
 
-## Destaques do Projeto
+## Visão geral
 
-O Ark RPG possui diferenciais técnicos e funcionais que o destacam como uma aplicação completa e robusta:
+O **Ark RPG** é uma aplicação **Laravel 12** que centraliza a experiência do sistema RPG-Ark: criação e gestão de fichas, rolagens de dados com atributos e armas da ficha, eventos aleatórios do mundo ARK, mesas online com rolagens visíveis em tempo real para o mestre, livro de regras e um minijogo.
 
-### Sistema de Fichas Totalmente Personalizável
-
-- Fichas de personagem com **identidade visual dinâmica** baseada em origem e peculiaridade.
-- **Tema de fundo configurável** por ficha, com upload de imagem personalizada.
-- Sistema de **mutações, bônus, poderes e rituais** dinâmicos e ilimitados.
-- Árvore de atributos **interativa** com posicionamento de pontos.
-- **Exportação em PDF** com modelo próprio, incluindo capa temática, atributos, história, inventário e todos os componentes.
-- **Compartilhamento por código** único com sistema de **resgate** que cria cópias completas.
-
-### Mesa Online com Visibilidade em Tempo Real
-
-- Criação de sessões com **código único** por mestre.
-- **Atualizações em tempo real** via Server-Sent Events (SSE).
-- Visualização instantânea das rolagens de todos os participantes.
-- Sistema de **reconexão automática** com fallback para polling.
-- Busca de jogadores por **Crystal ID** com consulta de últimas rolagens.
-
-### Livro de Regras Próprio
-
-- Manual completo do sistema RPG-Ark desenvolvido para o projeto.
-- Baseado em mecânicas consolidadas de sistemas famosos, adaptado para o universo ARK.
-- Página pública com download em PDF.
-- Sistema de **eventos aleatórios** com múltiplas categorias (sobrevivência, efeitos, itens, minérios, raridades, drops, traumas, joias, frutas).
-
-### Progressive Web App (PWA)
-
-- Aplicação **instalável** em Android, iOS, Windows e macOS.
-- **Service Worker** com estratégias diferenciadas de cache.
-- **Funciona offline** para páginas já visitadas.
-- **Atalhos rápidos** (Fichas, Rolagens, Criar Ficha).
-- Sistema de **verificação e aplicação de atualização** com controle manual.
-- Botão flutuante de instalação para visitantes.
-- Instruções específicas para iPhone.
-
-### Minijogo Criativo — Dino Runner
-
-- Inspirado no jogo offline do Chrome, mas com **engine própria**.
-- Sprites, sons e efeitos visuais originais.
-- Sistema de **recorde persistido** no servidor com fallback offline.
-- Dificuldade progressiva com spawn dinâmico de obstáculos.
-- Controles touch para mobile e suporte completo a teclado.
+A identidade visual é original — estética tecnológica, selvagem e futurista, com DNA, scanlines e neon — e cada ficha muda de cor e de efeito conforme a **origem** e a **peculiaridade** do personagem.
 
 ---
 
-## Stack Tecnológica
+## Novidades da v3.0
 
-### Backend
-
-| Tecnologia | Versão | Uso |
-| --- | --- | --- |
-| PHP | ^8.2 | Linguagem base |
-| Laravel Framework | ^12.0 | Framework principal |
-| Laravel Breeze | ^2.4 | Autenticação scaffold |
-| Laravel Tinker | ^2.10.1 | REPL para debug |
-| Eloquent ORM | — | Mapeamento objeto-relacional |
-| Pest | ^3.8 | Framework de testes |
-| PHPUnit | — | Suíte de testes subjacente |
-| Resend PHP | ^1.3 | Integração de e-mail em produção |
-
-### Frontend
-
-| Tecnologia | Versão | Uso |
-| --- | --- | --- |
-| Blade | — | Sistema de templates |
-| Alpine.js | — | Interatividade client-side |
-| Tailwind CSS | ^3.1 | Framework CSS utility-first |
-| Vite | ^7.0.7 | Build tool e dev server |
-| Laravel Vite Plugin | — | Integração Vite-Laravel |
-| Axios | — | Requisições HTTP |
-| PostCSS | — | Processamento CSS |
-| Autoprefixer | — | Prefixos CSS automáticos |
-
-### Infraestrutura
-
-| Componente | Detalhe |
+| Área | O que mudou |
 | --- | --- |
-| Hospedagem | Hostinger (plano compartilhado) |
-| Domínio | Registro.br (rpgark.com.br) |
-| SSL | Ativo (obrigatório para PWA) |
-| Banco de dados | MySQL |
-| Deploy | Manual via Git + configuração de public_html |
-
----
-
-## Arquitetura
-
-O projeto segue rigorosamente o padrão **MVC** do Laravel:
-Ark-RPG/
-├── app/
-│ ├── Http/Controllers/ Controllers web e autenticação
-│ ├── Http/Requests/ Validações reutilizáveis
-│ ├── Http/ViewComposers/ Dados compartilhados com views
-│ ├── Models/ Entidades Eloquent
-│ └── View/Components/ Componentes Blade
-├── bootstrap/cache/ Cache gerado pelo Laravel
-├── config/
-│ └── eventos.php Configuração de eventos aleatórios
-├── database/
-│ ├── factories/
-│ ├── migrations/
-│ └── seeders/
-├── public/
-│ ├── build/ Saída compilada do Vite
-│ ├── images/ Imagens, sprites e fundos temáticos
-│ ├── icons/ Ícones PWA
-│ ├── pdfs/ Manuais em PDF
-│ ├── manifest.webmanifest Manifest PWA
-│ └── sw.js Service Worker
-├── resources/
-│ ├── css/
-│ ├── js/
-│ └── views/
-├── routes/
-│ ├── web.php
-│ └── auth.php
-├── storage/
-├── tests/
-├── composer.json
-├── package.json
-└── vite.config.js
-
-### Padrões Arquiteturais
-
-- **Models** representam usuários, fichas, componentes de ficha, rolagens e sessões.
-- **Controllers** concentram fluxos HTTP e regras de negócio.
-- **Views Blade** renderizam páginas e componentes com identidade visual própria.
-- **Routes** separam áreas públicas, autenticadas e de mestre.
-- **Migrations** versionam o banco de dados.
-- **Middleware** protegem autenticação, verificação de e-mail e CSRF.
+| Mobile (PWA) | Shell de app com barra de abas e gaveta "Mais"; telas próprias para Início, Fichas, Ficha (em abas), Criar/Editar, Perfil e Sessão; demais telas adaptadas. Troca web ↔ mobile automática; o app instalado no celular abre direto no mobile |
+| Ark Desktop | Programa para Windows, macOS e Linux feito com **Tauri 2** (pasta `desktop/`), gerado pelo GitHub Actions |
+| Ficha | Campo **Título** (ex.: "Domador de Feras"), **Arsenal** com várias armas e fórmulas multi-dado (`3d12+3d6+2d8+1d10+5`), margem de ameaça, multiplicador de crítico e rolagem rápida; inventário em coluna própria e sem recuo; tudo no banco e no PDF |
+| Temas | Paleta de 5 tons e efeito visual exclusivo por peculiaridade |
+| Compartilhamento | Resgate gera uma cópia 100% independente (dados, relações e arquivos de imagem próprios) |
+| Navbar | Página atual em ciano claro e brilhante (antes roxo e escuro); sub-páginas mantêm o item ativo |
+| Desempenho | Carregamento sem esperar imagens, barra de progresso, pré-carregamento de links, partículas leves, PDF sob demanda, Service Worker v3, uma consulta de sessão por página |
+| Publicação | Hostinger instala pelo Git (branch `producao` montado pelo Actions); migrations e caches por links de manutenção, sem terminal |
+| Correções | Relações sobrepostas por colunas legadas, erro 500 em mutação/ritual sem descrição, imagens com maiúsculas erradas, download do manual, tempo real da mesa na Hostinger, troca de dono via formulário, rotas de manutenção abertas |
 
 ---
 
 ## Funcionalidades
 
-### Sistema de Conta
+### Conta
 
-- Cadastro, login e logout completos.
-- Verificação e reenvio de verificação de e-mail.
-- Recuperação, redefinição e alteração de senha.
-- Confirmação de senha e exclusão da conta.
-- Perfil com foto/avatar e personalização visual.
-- Crystal ID público gerado automaticamente para cada usuário (formato `CRY-XXXXXXXX`).
-- Cargo de usuário (`jogador` ou `mestre`) que define permissões de acesso à mesa.
+- Cadastro, login, logout, verificação de e-mail, recuperação e troca de senha, exclusão de conta (Laravel Breeze).
+- Perfil com foto, **Crystal ID** público (`CRY-XXXXXXXX`) e cargo `jogador` ou `mestre` (o mestre abre mesas).
 
-Fluxo implementado com Laravel Breeze em `routes/auth.php` e `app/Http/Controllers/Auth`.
-
-### Fichas de Personagem
-
-O sistema de fichas é o núcleo do projeto, com personalização completa:
+### Fichas de personagem
 
 | Recurso | Descrição |
 | --- | --- |
-| Identificação | Nome, nível, idade, origem (classe principal) e peculiaridade (subclasse) |
-| Aparência | Upload de imagem com processamento e preview |
-| Tema de Fundo | Imagem personalizada com suporte a múltiplos formatos (JPG, PNG, WEBP, GIF, BMP) |
-| Validação de Upload | Tamanho entre 10 KB e 8 MB com feedback visual em caso de erro |
-| Atributos | Força (FOR), Agilidade (AGI), Inteligência (INT), Vigor (VIG) e Sorte (SET) |
-| Status Vitais | Vida, Armadura, Determinação, Fôlego e Resistência |
-| Lore | Campo de texto rico para história do personagem |
-| Arsenal | Estrutura JSON/array para armas e equipamentos |
-| Componentes | Mutações, bônus, poderes de sobrevivente e rituais ilimitados |
-| Fixação | Até 3 fichas fixadas por usuário para acesso rápido |
-| Compartilhamento | Código único para outro jogador resgatar uma cópia |
-| Resgate | Criação de cópia completa com referência à ficha original |
-| Exportação | Geração de PDF com design próprio e completo |
+| Identificação | Nome, **título**, nível, idade, origem e peculiaridade |
+| Aparência | Imagem do personagem (JPG, PNG, WEBP até 2 MB) |
+| Tema de fundo | Imagem própria (JPG, PNG, WEBP, GIF, BMP; 10 KB a 8 MB) ou fundo automático por origem/peculiaridade |
+| Atributos | Força (FOR), Agilidade (AGI), Inteligência (INT), Vigor (VIG), Sorte (SET) em árvore visual |
+| Status vitais | Vida, Armadura, Determinação, Fôlego, Resistência |
+| Componentes | Mutações, bônus, poderes de sobrevivente e rituais/pactos/conjurações ilimitados |
+| Arsenal | Várias armas por ficha: nome, fórmula de acerto, fórmula de dano, margem de ameaça, multiplicador de crítico e notas; rolagem rápida direto da ficha |
+| Inventário | Texto livre, alinhado à esquerda, respeitando as quebras de linha |
+| Lore | História do personagem |
+| Fixação | Até 3 fichas fixadas no topo |
+| Compartilhamento | Código de 8 caracteres; quem resgata recebe uma cópia independente |
+| PDF | Ficha completa com capa temática, história, mutações e bônus, arsenal, inventário, poderes e rituais; paginação automática |
 
-Fluxo principal em `CharacterController`. Views em `resources/views/fichas`.
-
-### Sistema de Rolagens
+### Rolagens
 
 | Recurso | Descrição |
 | --- | --- |
 | Dados | D4, D6, D8, D10, D12, D20, D100 com animação 3D |
-| Uso de Ficha | Atributos e bônus carregados diretamente da ficha selecionada |
-| Modos | Somar Tudo ou Maior Valor |
-| Bônus Manual | Atalhos rápidos (+5, +10, +15, +20, +25, +30) |
-| Eventos | Sistema completo de eventos aleatórios do mundo ARK |
-| Crítico | Popup animado para 20 Natural |
-| Histórico | Persistência do último resultado por usuário |
-| Armas | Cadastro de fórmulas de acerto e dano com rolagem automatizada |
+| Ficha | Atributos e bônus carregados da ficha selecionada |
+| Modos | Somar tudo ou maior valor |
+| Armas | Rolagem de acerto (maior dado + bônus), dano (soma) e crítico (dados × multiplicador + bônus) com fórmulas multi-dado |
+| Eventos | Sobrevivência, efeitos, itens, minérios, raridades, drops, traumas, joias e frutas (`config/eventos.php`) |
+| Crítico | Popup para 20 natural |
+| Histórico | Último resultado de dado e de evento por usuário |
 
-Eventos configurados em `config/eventos.php`, cobrindo:
+### Mesa online
 
-- Sobrevivência
-- Efeitos
-- Itens
-- Minérios
-- Raridades
-- Drops
-- Traumas
-- Joias
-- Frutas
+- O mestre cria a mesa e recebe um código de 6 caracteres; jogadores entram pelo código.
+- Rolagens aparecem em tempo real para o mestre via **Server-Sent Events** (`/sessao/stream`), com reconexão e polling de reserva.
+- Busca de jogador por Crystal ID, encerramento da mesa e bloqueio de entrada duplicada.
 
-### Mesa Online em Tempo Real
+### Regras, PWA e minijogo
 
-| Recurso | Descrição |
+- `/regras`: manual do sistema com download em PDF, instalação do Ark Mobile, verificação de atualização e download do Ark Desktop.
+- **Dino Runner** (`/jogo`): física própria, obstáculos progressivos, sons via Web Audio e recorde salvo no servidor.
+
+---
+
+## Versão web, mobile e desktop
+
+### Como a tela certa é escolhida
+
+| Peça | Arquivo | Papel |
+| --- | --- | --- |
+| Detector no navegador | `resources/views/partials/ark-device.blade.php` | Mede a tela, grava o cookie `ark_view` e recarrega uma vez se o servidor escolheu errado |
+| Regra no servidor | `app/Support/DeviceMode.php` | Decide `web` ou `mobile` |
+| Troca das telas | `app/Http/Middleware/DetectViewMode.php` | No modo mobile, coloca `resources/views/mobile` na frente da busca de views |
+
+Prioridade da decisão: escolha manual (`?view=mobile|web|auto`, salva no cookie `ark_view_pref`) → app instalado no celular (`?source=pwa`, cookie `ark_pwa`) → Ark Desktop (`?source=desktop`) → tela medida pelo navegador → User-Agent no primeiro acesso.
+
+Telas de toque com lado menor até 820 px e janelas até 768 px usam o mobile; girar o celular não troca a versão. No PC, redimensionar a janela troca automaticamente, a não ser que haja um formulário sendo preenchido.
+
+### Telas mobile
+
+`resources/views/mobile/`: `layouts/app` (barra superior, barra de abas, gaveta "Mais", banner de sessão), `welcome`, `fichas/index`, `fichas/show`, `fichas/create`, `fichas/edit` (formulário compartilhado `fichas/_form`), `perfil`, `session/entrar`. Rolagens, mesa, sessão do mestre, jogo, regras e telas de conta usam as versões web adaptadas por `public/css/ark-mobile.css`.
+
+### Ark Desktop (Tauri)
+
+- `desktop/src-tauri`: app Tauri 2 que abre uma splash local, confere a internet e carrega `https://rpgark.com.br/?source=desktop`.
+- Links externos e `target="_blank"` abrem no navegador padrão; o conteúdo remoto não recebe permissões nativas.
+- `.github/workflows/desktop.yml` gera `.exe`, `.msi`, `.dmg` (Apple Silicon e Intel), `.AppImage` e `.deb` e publica em Releases. Rode em **Actions → ARK Desktop → Run workflow** ou crie uma tag `desktop-vX.Y.Z`.
+- Como o programa carrega o site, atualizações do site chegam ao Desktop sem reinstalar.
+
+---
+
+## Stack tecnológica
+
+| Camada | Tecnologias |
 | --- | --- |
-| Criação | Mestre gera código único de sessão |
-| Entrada | Jogadores entram usando o código |
-| Tempo Real | Rolagens visíveis instantaneamente para todos |
-| Protocolo | Server-Sent Events (SSE) com heartbeat e polling de fallback |
-| Busca | Consulta de jogadores por Crystal ID |
-| Encerramento | Mestre pode encerrar a mesa |
-| Controle | Impede entrada duplicada na mesma sessão |
+| Backend | PHP 8.2+, Laravel 12, Eloquent, Laravel Breeze, Pest, Resend |
+| Frontend | Blade, Alpine.js, Tailwind CSS 3, Vite 7, Axios, JS próprio em `public/js` |
+| PDF | html2canvas + jsPDF (carregados só ao gerar) |
+| PWA | Manifest, Service Worker v3 |
+| Desktop | Tauri 2 (Rust) |
+| Infraestrutura | Hostinger (compartilhada, LiteSpeed), MySQL, SSL, domínio Registro.br, GitHub Actions |
 
-A comunicação SSE é implementada em `/sessao/stream` com estratégia de reconexão automática. O componente `<x-rolagens-sistema>` é reutilizado tanto na página do mestre quanto na do jogador.
+---
 
-### Manual de Regras
+## Arquitetura e pastas
 
-- Página pública em `/regras` com design temático e efeito de scanner animado.
-- Download do PDF do manual oficial.
-- Seção dedicada ao Ark Mobile (PWA) com botão de instalação e verificação de atualização.
-- Meta tags de prévia social (Open Graph e Twitter Cards) para compartilhamento.
-- Sistema de eventos aleatórios integrado.
-
-### Minijogo Dino Runner
-
-| Recurso | Descrição |
-| --- | --- |
-| Engine | Física customizada de pulo, gravidade, agachamento e colisão |
-| Sprites | Dino correndo, pulando, agachando e morte |
-| Obstáculos | Cactos variados e pássaros (desbloqueados após 16 segundos) |
-| Recorde | Persistido no servidor com fallback em localStorage |
-| Efeitos | Estrelas, nuvens animadas, ondas de terreno e grade neon |
-| Áudio | Efeitos sonoros gerados via Web Audio API |
-| Dificuldade | Progressiva com spawn dinâmico de obstáculos |
-| Responsividade | Controles touch para mobile e suporte a teclado |
-
-### PWA — Ark Mobile
-
-| Recurso | Descrição |
-| --- | --- |
-| Manifest | Nome, ícones, cores e atalhos rápidos |
-| Service Worker | Estratégias de cache diferenciadas |
-| Instalação | Botão flutuante e fluxo guiado |
-| Offline | Cache de páginas visitadas com view de contingência |
-| Atualização | Verificação manual e aplicação com reinício |
-| iPhone | Instruções específicas para instalação no Safari |
-| Standalone | Detecção de execução como app e ocultação de botões |
-
-Estratégias de cache do Service Worker:
-
-| Recurso | Estratégia |
-| --- | --- |
-| Assets estáticos (CSS, JS, imagens, fontes) | Cache-first |
-| Páginas HTML | Network-first com fallback offline |
-| Imagens de usuário (/media/) | Cache-first |
-| Rotas sensíveis | Sem cache |
-
-Rotas excluídas do cache:
-
-- `/sessao/stream`
-- `/dino-record`
-- `/rolagens/save`
-- `/rolagens/arma`
-- `/mestre/*`
-- `/sessao/*`
-- `/profile/*`
+```
+Ark-RPG/
+├── app/
+│   ├── Http/Controllers/        Fichas, rolagens, mesa, sessão, perfil, mídia, regras, Dino
+│   ├── Http/Middleware/         DetectViewMode (web x mobile)
+│   ├── Http/ViewComposers/      Sessão ativa (1 consulta por requisição)
+│   ├── Models/                  User, Character, Mutation, Bonus, SurvivorPower, Ritual, RollLog, Session...
+│   └── Support/                 ArkTheme (temas), DiceFormula (fórmulas), DeviceMode
+├── config/ark.php               Versão, versão dos assets, link do Ark Desktop
+├── database/migrations/
+├── desktop/                     Ark Desktop (Tauri)
+├── public/
+│   ├── build/                   CSS/JS do Vite (versionado: a Hostinger não compila)
+│   ├── css/ ark-core · ark-ficha · ark-mobile
+│   ├── js/  ark-core · ark-dice · ark-arsenal · ark-fx
+│   ├── images/ icons/ pdfs/
+│   ├── manifest.webmanifest
+│   └── sw.js
+├── resources/views/
+│   ├── fichas/                  index, create, edit, show + _arsenal_editor, _arma_card, _pdf, _share
+│   ├── mobile/                  telas da versão mobile
+│   ├── partials/                ark-head, ark-device, ark-scripts, pwa-globals, rolagens-sistema
+│   └── ...                      layouts, components, rolagens, master, session, regras, auth
+├── routes/web.php · auth.php
+├── tests/Feature/ArkV3Test.php
+├── .github/workflows/           producao.yml (deploy) · desktop.yml (instaladores)
+├── .htaccess                    Encaminha tudo para public/ quando instalado no public_html
+├── DEPLOY.md · deploy.sh
+└── composer.json · package.json · vite.config.js
+```
 
 ---
 
 ## Rotas
 
-Use `php artisan route:list` para conferir a assinatura exata do ambiente atual.
+Use `php artisan route:list` para a lista exata.
 
-### Rotas Públicas
+### Públicas
 
-| Método | URI | Identificação |
+| Método | URI | Uso |
 | --- | --- | --- |
-| GET | / | Página inicial (home) |
-| GET | /regras | Página de regras |
-| GET | /regras/download | Download do PDF do manual |
-| GET | /offline | View de contingência offline |
-| GET | /jogo | Minijogo Dino Runner |
-| GET | /media/{path} | Entrega de mídia |
+| GET | `/` | Início |
+| GET | `/regras` · `/regras/download` | Livro de regras e download do PDF |
+| GET | `/jogo` | Dino Runner |
+| GET | `/offline` | Página offline do PWA |
+| GET | `/media/{path}` | Entrega de imagens enviadas |
+| GET | `/up` | Verificação de saúde |
 
-### Rotas Autenticadas
+### Autenticadas (`auth` + `verified`)
 
-Exigem `auth` e `verified`.
-
-#### Fichas
-
-| Método | URI | Operação |
+| Método | URI | Uso |
 | --- | --- | --- |
-| GET | /fichas | Listar fichas |
-| GET | /fichas/create | Formulário de criação |
-| POST | /fichas | Criar ficha |
-| GET | /fichas/{ficha} | Visualizar ficha |
-| GET | /fichas/{ficha}/edit | Editar ficha |
-| PUT/PATCH | /fichas/{ficha} | Atualizar ficha |
-| DELETE | /fichas/{ficha} | Excluir ficha |
-| POST | /fichas/{ficha}/share | Gerar código de compartilhamento |
-| POST | /fichas/resgatar | Resgatar ficha por código |
-| POST | /fichas/{ficha}/pin | Fixar/desafixar ficha |
+| GET/POST | `/fichas` | Listar · criar |
+| GET | `/fichas/create` · `/fichas/{id}` · `/fichas/{id}/edit` | Formulário · ver · editar |
+| PUT/PATCH · DELETE | `/fichas/{id}` | Atualizar · excluir |
+| POST | `/fichas/{id}/share` · `/fichas/resgatar` · `/fichas/{id}/pin` | Compartilhar · resgatar · fixar |
+| GET | `/rolagens` · `/rolagens/char/{id}` | Rolagens · ficha em JSON (com arsenal) |
+| POST | `/rolagens/save` · `/rolagens/arma/salvar` | Último resultado · salvar arma |
+| GET | `/perfil` · `/profile` | Perfil · conta (senha e exclusão) |
+| PATCH · DELETE | `/profile` | Atualizar · excluir conta |
+| GET/POST | `/dino-record` | Recorde do Dino |
 
-#### Rolagens
+### Mestre e sessão (`auth`)
 
-| Método | URI | Operação |
+| Método | URI | Uso |
 | --- | --- | --- |
-| GET | /rolagens | Interface de rolagens |
-| GET | /rolagens/char/{id} | Carregar ficha em JSON |
-| POST | /rolagens/save | Salvar último resultado |
-| POST | /rolagens/arma/salvar | Salvar arma no arsenal |
+| GET | `/mestre/mesa` · `/mestre/buscar/{crystalId}` | Painel · busca de jogador |
+| POST | `/mestre/criar-mesa` · `/mestre/sessao/{code}/encerrar` | Criar · encerrar mesa |
+| GET | `/mestre/sessao/{code}` · `/mestre/sessao/{code}/participantes` | Mesa ao vivo · participantes |
+| GET/POST | `/sessao/entrar` | Entrar por código |
+| GET | `/sessao/minha-sessao` · `/sessao/stream` | Sessão ativa · tempo real (SSE) |
+| POST | `/sessao/sair` | Sair |
 
-#### Perfil, Jogo e Recorde
+### Manutenção (login com cargo **mestre**)
 
-| Método | URI | Operação |
-| --- | --- | --- |
-| GET | /perfil | Perfil da aplicação |
-| GET | /profile | Perfil Breeze |
-| PATCH | /profile | Atualizar perfil |
-| DELETE | /profile | Excluir conta |
-| GET | /dino-record | Consultar recorde |
-| POST | /dino-record | Salvar recorde |
-
-### Rotas do Mestre
-
-Exigem autenticação. O controller verifica `cargo = mestre`.
-
-| Método | URI | Operação |
-| --- | --- | --- |
-| GET | /mestre/mesa | Abrir painel da mesa |
-| GET | /mestre/buscar/{crystalId} | Buscar jogador |
-| POST | /mestre/criar-mesa | Criar sessão |
-| GET | /mestre/sessao/{code} | Abrir sessão |
-| GET | /mestre/sessao/{code}/participantes | Listar participantes |
-| POST | /mestre/sessao/{code}/encerrar | Encerrar sessão |
-
-### Rotas de Sessão de Jogador
-
-| Método | URI | Operação |
-| --- | --- | --- |
-| GET | /sessao/entrar | Formulário de entrada |
-| POST | /sessao/entrar | Entrar por código |
-| GET | /sessao/minha-sessao | Consultar sessão ativa |
-| GET | /sessao/stream | Stream SSE em tempo real |
-| POST | /sessao/sair | Sair da sessão |
-
-### Rotas de Autenticação
-
-Implementadas pelo Laravel Breeze em `routes/auth.php`:
-
-- Registro
-- Login e logout
-- Verificação de e-mail
-- Recuperação de senha
-- Confirmação de senha
-- Atualização de senha
+| URI | Equivale a |
+| --- | --- |
+| `/manutencao/status` | `php artisan migrate:status` + `about` |
+| `/manutencao/migrar` | `php artisan migrate --force` + `optimize:clear` |
+| `/manutencao/otimizar` | `config:cache`, `route:cache`, `view:cache` |
+| `/limpar-cache` | `php artisan optimize:clear` |
+| `/criar-link-storage` | `php artisan storage:link` |
 
 ---
 
-## Modelo de Dados
+## Modelo de dados
 
-### User (users)
+### users
 
-| Campo | Descrição |
+`id`, `name`, `email`, `password`, `crystal_id`, `cargo` (`jogador`/`mestre`), `foto`, `dino_record`, timestamps.
+
+### fichas (`App\Models\Character`)
+
+| Coluna | Descrição |
 | --- | --- |
-| id | Identificador único |
-| name | Nome do usuário |
-| email | E-mail |
-| password | Senha criptografada |
-| crystal_id | Identificador público único |
-| cargo | jogador ou mestre |
-| foto | Caminho do avatar |
-| dino_record | Recorde do minijogo |
+| `user_id` | Dono |
+| `name`, `titulo` | Nome e título (até 80 caracteres) |
+| `image`, `background_image` | Pele e tema de fundo |
+| `level`, `age`, `class_main`, `class_sub` | Nível, idade, origem, peculiaridade |
+| `for`, `agi`, `int`, `vig`, `set` | Atributos |
+| `vida`, `armadura`, `determinacao`, `folego`, `resistencia` | Status vitais |
+| `lore` | História |
+| `inventario` | Inventário em texto |
+| `armas` | Arsenal em JSON: `[{nome, acerto, dano, margem, multiplicador, notas}]` |
+| `arsenal` | Coluna legada, mantida como backup (antes misturava inventário e armas) |
+| `share_code`, `is_resgatada`, `original_user_id`, `original_character_id` | Compartilhamento e origem da cópia |
+| `is_pinned` | Fixada |
+| `mutations`, `bonuses`, `powers`, `rituals` | Colunas JSON legadas sem uso; o model sempre usa as tabelas relacionadas |
 
-Relacionamento: possui muitas fichas. Gera `crystal_id` no evento `creating`.
+### Tabelas relacionadas
 
-### Character (fichas)
-
-| Campo | Descrição |
+| Tabela | Campos principais |
 | --- | --- |
-| id | Identificador único |
-| user_id | Proprietário |
-| name | Nome do personagem |
-| image | Imagem do personagem |
-| background_image | Imagem de fundo personalizada |
-| level | Nível |
-| age | Idade |
-| class_main | Origem |
-| class_sub | Peculiaridade |
-| lore | História do personagem |
-| arsenal | Armas e equipamentos (JSON) |
-| for, agi, int, set, vig | Atributos |
-| vida, armadura, determinacao, folego, resistencia | Status vitais |
-| share_code | Código de compartilhamento |
-| is_resgatada | Indica se foi resgatada |
-| is_pinned | Indica se está fixada |
-| original_user_id | Usuário criador original |
-| original_character_id | Ficha original |
+| `mutations` | `character_id`, `origin` (padrão "Inicial"), `name`, `description` |
+| `bonuses` | `character_id`, `name`, `value` |
+| `survivor_powers` | `character_id`, `name`, `description` |
+| `rituals` | `character_id`, `type` (ritual/pacto/conjuracao), `name`, `description` |
+| `roll_logs` | Último resultado por usuário |
+| `game_sessions` · `game_session_participants` | Mesas e participantes |
+| `sessions`, `cache`, `cache_locks`, `password_reset_tokens` | Infraestrutura do Laravel |
 
-Relacionamentos: User, Mutation, Bonus, SurvivorPower, Ritual.
+---
 
-### Componentes de Ficha
+## Fórmulas de dados
 
-| Modelo | Tabela | Descrição |
+`app/Support/DiceFormula.php` (servidor) e `public/js/ark-dice.js` (navegador) seguem as mesmas regras:
+
+- Qualquer combinação de grupos e um modificador: `4d20+5`, `3d12+3d6+2d8+1d10+5`, `d20`, `10`.
+- Dados do mesmo tamanho se somam (`2d6+2d6+3` → `4d6+3`), mantendo a ordem digitada.
+- Faces aceitas: 2, 3, 4, 6, 8, 10, 12, 20 e 100; até 100 dados por grupo.
+- **Acerto:** rola todos e usa o maior resultado + bônus. **Dano:** soma tudo. **Crítico:** só os dados são multiplicados; o bônus entra uma vez (manual, capítulo de Crítico).
+- O editor de arsenal mostra o mínimo e o máximo de cada fórmula e marca fórmulas inválidas.
+
+---
+
+## Temas de peculiaridade
+
+Definidos em `app/Support/ArkTheme.php` (cores, efeitos, fundos, marcas d'água, árvore de atributos) e desenhados por `public/css/ark-ficha.css` + `public/js/ark-fx.js`.
+
+| Peculiaridade | Cor principal | Efeito |
 | --- | --- | --- |
-| Mutation | mutations | Mutações genéticas |
-| Bonus | bonuses | Bônus incrementais |
-| SurvivorPower | survivor_powers | Poderes de sobrevivente |
-| Ritual | rituals | Rituais e pactos |
+| Padrão | `#00f2ff` | Varredura do Cristal |
+| Caribidis | `#facc15` | Faíscas Douradas |
+| Pandora | `#eab308` / `#22c55e` | Esporos da Caixa |
+| Pandemônio | `#991b1b` | Pulso Carmesim |
+| Argana | `#3b82f6` | Runas Arcanas |
+| Cabibis | `#f8fafc` | Geada Celeste |
+| Hades | `#f97316` | Brasas do Submundo |
+| Abismo | `#7e22ce` | Vórtice do Vazio |
+| Hipnos | `#dc2626` / `#93c5fd` | Espiral Hipnótica |
 
-### Rolagens e Sessões
-
-| Modelo | Tabela | Descrição |
-| --- | --- | --- |
-| RollLog | roll_logs | Último resultado de rolagem |
-| Session | game_sessions | Sessão de mesa |
-| SessionParticipant | game_session_participants | Participantes de sessão |
-
-### Infraestrutura Laravel
-
-- sessions
-- password_reset_tokens
-- cache
-- cache_locks
+Os efeitos pausam com a aba oculta, usam menos partículas no celular e ficam estáticos com "reduzir movimento" ativado.
 
 ---
 
-## Segurança e Autorização
+## Desempenho
 
-### Mecanismos Implementados
-
-- Guard padrão `web` para autenticação de sessão.
-- CSRF em todos os formulários protegidos.
-- Middleware `auth` e `verified` em rotas de fichas, rolagens, perfil e recorde.
-- Middleware `auth` em rotas de mestre e sessões.
-- Verificação de propriedade de ficha por comparação de `user_id`.
-- Cargo de mestre identificado pelo campo `users.cargo`.
-- Upload seguro com validação de MIME type, extensão e tamanho.
-- Códigos de compartilhamento gerados com `Str::random(8)` e verificados quanto a unicidade.
-
-### Recomendações Futuras
-
-- Centralizar regras sensíveis em Policies/Gates.
-- Proteger ou remover rotas de manutenção (`/limpar-cache`, `/criar-link-storage`, `/test-419`).
-- Implementar rate limiting em rotas de autenticação e APIs.
-- Adicionar logging de auditoria para ações críticas.
+- Tela de carregamento só no primeiro acesso, sumindo quando o HTML fica pronto (não espera imagens); depois, barra de progresso.
+- Pré-carregamento de links ao passar o mouse ou tocar.
+- Uma única animação de partículas, proporcional à tela e desligada no celular.
+- Bibliotecas de PDF baixadas só ao clicar em "Gerar PDF".
+- Fontes carregadas uma vez, com `preconnect`.
+- Sessão ativa consultada uma vez por requisição (antes, uma vez por view renderizada); listagem de fichas sem carregar relações não usadas; checagem de colunas em cache.
+- Service Worker v3: assets cache-first, fontes stale-while-revalidate, páginas network-first com navigation preload, limite de itens em cache e limpeza das páginas guardadas ao sair da conta.
 
 ---
 
-## Frontend e Assets
+## Segurança
 
-O frontend combina Blade, Tailwind CSS, Alpine.js, Axios e JavaScript próprio.
+- Sessão `web`, CSRF em todos os formulários, `auth` + `verified` nas áreas de jogador.
+- Propriedade de ficha verificada em todas as ações; atualização aceita só campos da lista permitida.
+- Uploads validados por extensão, MIME real e tamanho.
+- Rotas de manutenção restritas a mestres.
+- `.htaccess` da raiz expõe só a pasta `public/`.
+- Ark Desktop sem APIs nativas para o conteúdo remoto.
 
-### Estrutura
+---
 
-| Diretório | Conteúdo |
+## Publicação (Hostinger via Git)
+
+Resumo (guia completo em **[DEPLOY.md](DEPLOY.md)**):
+
+1. Push no `main` → **Actions "Produção (Hostinger)"** roda `composer install --no-dev` e `npm run build` e publica o resultado no branch **`producao`**.
+2. Hostinger (**hPanel → Avançado → Git**) instala o branch `producao` no `public_html`; o webhook atualiza a cada mudança.
+3. `.env` e `storage/app/public` ficam só no servidor e nunca são sobrescritos.
+4. Migrations e caches: `/manutencao/migrar` e `/manutencao/otimizar`, logado como mestre.
+
+---
+
+## Desenvolvimento local e testes
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan migrate
+npm install && npm run dev      # ou npm run build
+php artisan serve
+php artisan test --filter=ArkV3
+```
+
+O PWA funciona em `localhost`. Para forçar uma versão: `http://localhost:8000/?view=mobile`, `?view=web` ou `?view=auto`.
+
+Ark Desktop local (opcional, precisa de Rust e das dependências do Tauri): `cd desktop && npm install && npm run dev`.
+
+---
+
+## Histórico de versões
+
+| Versão | Destaques |
 | --- | --- |
-| public/images | Fundos temáticos, sprites, ícones de eventos e watermarks |
-| public/img | Logos e imagens auxiliares |
-| public/pdfs | Manuais em PDF |
-| public/icons | Ícones PWA (192, 512, maskable, apple-touch) |
-| public/build | Saída compilada do Vite |
-| public/storage | Armazenamento público (link simbólico) |
+| 3.0.0 | Mobile PWA, Ark Desktop, título, arsenal multi-dado, temas de peculiaridade, otimização, deploy por Git |
+| 2.6.7 | Tema de fundo por ficha, fixação de fichas, compartilhamento por código, PDF paginado |
 
-### Views
-
-| Diretório | Responsabilidade |
-| --- | --- |
-| views/fichas | CRUD de fichas (index, create, edit, show) |
-| views/rolagens | Interface de rolagens e mesa |
-| views/master | Mesa e sessão do mestre |
-| views/session | Entrada e sessão do jogador |
-| views/auth | Telas de autenticação |
-| views/regras | Manual do sobrevivente |
-| views/components | Componentes Blade reutilizáveis |
-| views/layouts | Layouts mestre e navegação |
-
----
-
-## Ambientes
-
-### Ambiente Local (Desenvolvimento)
-
-- Repositório completo versionado em Git.
-- Configuração via `.env` local com SQLite ou MySQL.
-- Execução via `php artisan serve` combinado com `npm run dev`.
-- PWA funciona em `localhost` (considerado contexto seguro).
-
-### Ambiente de Produção (Hostinger)
-
-- Hospedagem compartilhada Hostinger.
-- Domínio registrado no Registro.br.
-- Banco de dados MySQL.
-- SSL ativo.
-- Deploy manual via Git com arquivos públicos direcionados para `public_html`.
-- Detalhes de credenciais e configuração do painel não fazem parte do repositório.
+</div>

@@ -1,0 +1,110 @@
+# =============================================================================
+# ARK RPG — monta o branch "producao" que a Hostinger instala pelo Git
+#
+# A Hostinger compartilhada não roda "composer install" nem "npm run build".
+# Então, a cada push no main, o GitHub faz isso e publica o resultado pronto
+# no branch "producao" (com vendor/ e public/build/).
+#
+# Na Hostinger: hPanel → Avançado → Git → branch "producao".
+# =============================================================================
+name: Produção (Hostinger)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: producao
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, fileinfo, gd, zip
+          tools: composer:v2
+
+      - name: Dependências PHP (sem pacotes de desenvolvimento)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Compilar CSS/JS (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Testar se o Laravel sobe
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan about --only=environment
+          rm .env
+
+      - name: Montar a pasta de produção
+        run: |
+          mkdir -p /tmp/prod
+          rsync -a ./ /tmp/prod/ \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            --exclude 'tests' \
+            --exclude 'desktop' \
+            --exclude '.github' \
+            --exclude '.env' \
+            --exclude 'database/database.sqlite' \
+            --exclude 'storage/app/public/*' \
+            --exclude 'storage/logs/*' \
+            --exclude 'storage/framework/views/*' \
+            --exclude 'storage/framework/sessions/*' \
+            --exclude 'storage/framework/cache/data/*' \
+            --exclude 'bootstrap/cache/*.php'
+          # Pastas que o Laravel precisa existirem (vazias) + fotos dos jogadores SÓ no servidor
+          for d in storage/app/public storage/logs storage/framework/views storage/framework/sessions storage/framework/cache/data storage/framework/testing; do
+            mkdir -p "/tmp/prod/$d"; printf '*\n!.gitignore\n' > "/tmp/prod/$d/.gitignore"
+          done
+          mkdir -p /tmp/prod/bootstrap/cache; printf '*\n!.gitignore\n' > /tmp/prod/bootstrap/cache/.gitignore
+          # Neste branch vendor/ e public/build/ precisam ser versionados
+          cat > /tmp/prod/.gitignore <<'GI'
+          .env
+          .env.*
+          !.env.example
+          /storage/*.key
+          /storage/logs/*
+          !/storage/logs/.gitignore
+          /storage/framework/views/*
+          !/storage/framework/views/.gitignore
+          /storage/framework/sessions/*
+          !/storage/framework/sessions/.gitignore
+          /storage/framework/cache/data/*
+          !/storage/framework/cache/data/.gitignore
+          /storage/app/public/*
+          !/storage/app/public/.gitignore
+          /bootstrap/cache/*.php
+          GI
+          sed -i 's/^          //' /tmp/prod/.gitignore
+
+      - name: Publicar no branch producao
+        working-directory: /tmp/prod
+        run: |
+          git init -q -b producao
+          git config user.name "ark-deploy"
+          git config user.email "deploy@rpgark.com.br"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # Continua o histórico do branch (a Hostinger faz "git pull" e precisa de avanço linear)
+          if git fetch -q --depth=1 origin producao; then git reset -q --soft FETCH_HEAD; fi
+          git add -A
+          git commit -q --allow-empty -m "Produção: ${GITHUB_SHA::7} — $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push origin producao

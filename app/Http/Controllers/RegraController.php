@@ -14,9 +14,12 @@ class RegraController extends Controller
 
     public function download()
     {
-        $file = public_path('pdfs/manual-ark.pdf');
+        // O caminho antigo (pdfs/manual-ark.pdf) não existia no projeto → download quebrado.
+        $file = collect(['pdfs/Manual-Ark-RPG.pdf', 'pdfs/manual.pdf', 'pdfs/manual-ark.pdf'])
+            ->map(fn ($f) => public_path($f))
+            ->first(fn ($f) => file_exists($f));
 
-        if (!file_exists($file)) {
+        if (!$file) {
             return redirect()->back()->with('error', 'Arquivo não encontrado no servidor.');
         }
 

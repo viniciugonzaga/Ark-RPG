@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARK RPG</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(circle at center, #0a1a1a 0%, #000 100%); color: #a2ffff;
+    font-family: "Segoe UI", system-ui, sans-serif; text-align: center; padding: 24px;
+  }
+  .logo { width: 104px; height: 104px; position: relative; }
+  .logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(0,242,255,.6)); }
+  .ring { position: absolute; inset: -18px; border-radius: 50%; border: 2px solid rgba(0,242,255,.12); border-top-color: #00f2ff; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  p { font-size: 11px; letter-spacing: .35em; text-transform: uppercase; color: #67e8f9; }
+  .off { display: none; max-width: 420px; }
+  .off h1 { font-size: 18px; letter-spacing: .2em; text-transform: uppercase; color: #fff; margin-bottom: 10px; }
+  .off span { display: block; font-size: 13px; color: #9ca3af; line-height: 1.6; letter-spacing: 0; text-transform: none; }
+  button { margin-top: 18px; padding: 10px 26px; border-radius: 999px; border: 2px solid #00f2ff; background: transparent; color: #00f2ff;
+           font-weight: 900; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+  button:hover { background: #00f2ff; color: #000; }
+  body.is-off .logo, body.is-off #msg { display: none; }
+  body.is-off .off { display: block; }
+</style>
+</head>
+<body>
+  <div class="logo"><img src="icon.png" alt=""><div class="ring"></div></div>
+  <p id="msg">Conectando ao Ark…</p>
+  <div class="off">
+    <h1>Sem conexão</h1>
+    <span>O Ark Desktop usa a mesma conta e as mesmas fichas do site rpgark.com.br, então precisa de internet.</span>
+    <button type="button" onclick="conectar()">Tentar de novo</button>
+  </div>
+<script>
+  // Splash local: confere a conexão e abre o site na versão WEB (source=desktop).
+  var SITE = 'https://rpgark.com.br/?source=desktop';
+  function conectar() {
+    document.body.classList.remove('is-off');
+    if (!navigator.onLine) { document.body.classList.add('is-off'); return; }
+    var done = false;
+    var t = setTimeout(function () { if (!done) document.body.classList.add('is-off'); }, 12000);
+    fetch('https://rpgark.com.br/up', { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { done = true; clearTimeout(t); location.replace(SITE); })
+      .catch(function () { done = true; clearTimeout(t); document.body.classList.add('is-off'); });
+  }
+  window.addEventListener('online', conectar);
+  conectar();
+</script>
+</body>
+</html>

@@ -1,8 +1,11 @@
 {{-- resources/views/fichas/index.blade.php --}}
 <x-app-layout>
+    @push('styles')
+        <link rel="stylesheet" href="{{ asset('css/ark-ficha.css') }}?v={{ config('ark.asset_version') }}">
+    @endpush
     {{-- Fundo dinâmico --}}
     <div class="fixed inset-0 -z-10">
-        <img src="{{ asset('images/Fundo_index.png') }}" alt="Background"
+        <img src="{{ asset('images/fundo_index.png') }}" alt="" decoding="async"
              class="w-full h-full object-cover opacity-30">
         <div class="absolute inset-0 bg-black/60"></div>
     </div>
@@ -78,7 +81,7 @@
                         <a href="{{ route('fichas.show', $char->id) }}" class="flex flex-col h-full relative z-[2]">
                             <div class="h-60 overflow-hidden bg-black border-b border-cyan-500/30 relative">
                                 @if($char->image)
-                                <img src="{{ route('media.show', $char->image) }}"
+                                <img src="{{ route('media.show', $char->image) }}" alt="{{ $char->name }}" loading="lazy" decoding="async"
                                   class="w-full h-full object-cover opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 filter saturate-[0.8] group-hover:saturate-100">
                                 @else
                                 <div class="w-full h-full bg-black/60 flex items-center justify-center">
@@ -92,6 +95,12 @@
                                 <h3 class="text-xl font-display font-black uppercase text-white tracking-tighter truncate border-l-4 border-cyan-500 pl-3 mb-1 group-hover:border-white transition-all">
                                     {{ $char->name }}
                                 </h3>
+                                {{-- Altura reservada: cards com e sem título ficam alinhados --}}
+                                <div data-pec="{{ \App\Support\ArkTheme::slug($char->class_sub) }}" style="min-height:26px">
+                                    @if(!empty($char->titulo))
+                                        <span class="ficha-titulo ficha-titulo--sm"><span class="ficha-titulo-gem"></span><span class="ficha-titulo-txt">{{ $char->titulo }}</span></span>
+                                    @endif
+                                </div>
 
                                 <div class="flex justify-between items-center mt-2">
                                     <span class="text-[10px] font-mono text-cyan-400 font-bold">ID_{{ str_pad($char->id, 6, '0', STR_PAD_LEFT) }}</span>

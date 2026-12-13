@@ -169,6 +169,33 @@
                     Compatível com Android, iPhone, Windows e Mac
                 </p>
             </div>
+
+            {{-- ============================================================ --}}
+            {{-- CARD 3: Ark Desktop (software Tauri para PC)                 --}}
+            {{-- ============================================================ --}}
+            <div id="ark-desktop-card"
+                 class="ark-panel-glossy p-8 md:p-12 text-center border border-cyan-500/30 shadow-[0_0_40px_rgba(0,242,255,0.2)] bg-black/40 backdrop-blur-sm rounded-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-scan-line"></div>
+                <div class="flex justify-center mb-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-cyan-900/30 to-blue-900/30 rounded-2xl flex items-center justify-center border border-cyan-500/40 shadow-[0_0_15px_rgba(0,242,255,0.3)]">
+                        <x-m-icon name="desktop" class="w-8 h-8 text-cyan-400" />
+                    </div>
+                </div>
+                <h2 class="text-3xl md:text-5xl font-medieval font-black uppercase tracking-widest mb-4 drop-shadow-[0_0_10px_rgba(0,242,255,0.5)]">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-200 to-blue-300">Ark Desktop</span>
+                </h2>
+                <p class="text-gray-300 text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+                    O Ark como <span class="text-cyan-300 font-bold">programa de computador</span>: janela própria, ícone na área de trabalho
+                    e atualização automática das telas — sempre conectado à mesma conta e às mesmas fichas do site.
+                </p>
+                <div class="flex flex-wrap justify-center gap-3 mt-8">
+                    <a href="{{ config('ark.desktop_download_url') }}" target="_blank" rel="noopener" data-no-progress
+                       class="inline-flex items-center gap-2 px-8 py-3 rounded-full border-2 border-cyan-400 text-cyan-300 font-black uppercase tracking-widest text-xs hover:bg-cyan-400 hover:text-black transition shadow-[0_0_20px_rgba(0,242,255,0.35)]">
+                        <x-m-icon name="download" class="w-4 h-4" /> Baixar para PC
+                    </a>
+                </div>
+                <p class="text-[9px] text-gray-500 mt-8 uppercase tracking-wider">Windows (.exe / .msi) · macOS (.dmg) · Linux (.AppImage / .deb)</p>
+            </div>
         </div>
     </div>
 

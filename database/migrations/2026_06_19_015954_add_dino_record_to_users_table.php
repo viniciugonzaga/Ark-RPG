@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-        $table->float('dino_record', 8, 2)->default(0);
+            // Idempotente: no banco de produção a coluna já foi criada manualmente
+            if (!Schema::hasColumn('users', 'dino_record')) {
+                $table->float('dino_record', 8, 2)->default(0);
+            }
     });
     }
 

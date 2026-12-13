@@ -27,75 +27,10 @@ document.querySelectorAll('.ark-title').forEach(title => {
 });
 
 // =============================================
-// 2. SISTEMA DE PARTÍCULAS DE FUNDO (CANVAS)
+// 2. PARTÍCULAS: removidas daqui. O layout já tinha um canvas próprio e as
+//    duas animações rodavam juntas. Agora existe uma só, otimizada, em
+//    public/js/ark-core.js
 // =============================================
-function initParticles() {
-    const canvas = document.createElement('canvas');
-    canvas.id = 'ark-particles';
-    canvas.style.position = 'fixed';
-    canvas.style.top = '0';
-    canvas.style.left = '0';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.pointerEvents = 'none';
-    canvas.style.zIndex = '-1';
-    document.body.prepend(canvas);
-
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    let particles = [];
-    const PARTICLE_COUNT = 50;
-
-    function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
-        initParticlesArray();
-    }
-
-    function initParticlesArray() {
-        particles = [];
-        for (let i = 0; i < PARTICLE_COUNT; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2 + 1,
-                speedX: (Math.random() - 0.5) * 0.5,
-                speedY: (Math.random() - 0.5) * 0.5,
-                color: `rgba(182, 255, 243, ${Math.random() * 0.3 + 0.1})`
-            });
-        }
-    }
-
-    function draw() {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach(p => {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.fill();
-
-            // Mover
-            p.x += p.speedX;
-            p.y += p.speedY;
-
-            // Rebotar nas bordas
-            if (p.x < 0 || p.x > width) p.speedX *= -1;
-            if (p.y < 0 || p.y > height) p.speedY *= -1;
-        });
-        requestAnimationFrame(draw);
-    }
-
-    window.addEventListener('resize', resize);
-    resize();
-    draw();
-}
-
-// Inicia partículas se não estiver em dispositivo móvel (opcional)
-if (window.innerWidth > 768) {
-    initParticles();
-}
 
 // =============================================
 // 3. ANIMAÇÃO DE ROLAGEM DO DADO (APERFEIÇOADA)
@@ -137,14 +72,5 @@ window.rolarDado = function(tipo = 'd20', callback = null) {
 };
 
 // =============================================
-// 4. DETECÇÃO DE VISIBILIDADE PARA ANIMAÇÕES (INTERSECTION OBSERVER)
+// 4. Animação de entrada dos cards: movida para public/js/ark-core.js
 // =============================================
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('animate-visible');
-        }
-    });
-}, { threshold: 0.1 });
-
-document.querySelectorAll('.ark-card, .ark-panel, .ark-title').forEach(el => observer.observe(el));

@@ -11,7 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Cookies de modo de tela são lidos/escritos pelo JavaScript
+        $middleware->encryptCookies(except: \App\Support\DeviceMode::PLAIN_COOKIES);
+
+        // Versão mobile x web (troca automática das views)
+        $middleware->web(append: [
+            \App\Http\Middleware\DetectViewMode::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\DiceFormula;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Character extends Model
@@ -12,8 +15,14 @@ class Character extends Model
 
     protected $table = 'fichas';
 
+    /**
+     * IMPORTANTE: `arsenal` NÃO tem mais cast 'array'.
+     * Ela é a coluna legada (backup). O inventário agora fica em `inventario`
+     * e as armas em `armas` (JSON normalizado por DiceFormula).
+     */
     protected $casts = [
-        'arsenal' => 'array',
+        'is_resgatada' => 'boolean',
+        'is_pinned'    => 'boolean',
     ];
 
     protected $fillable = [
@@ -24,6 +33,7 @@ class Character extends Model
         'original_user_id',
         'original_character_id',
         'name',
+        'titulo',
         'image',
         'background_image',
         'level',
@@ -31,7 +41,8 @@ class Character extends Model
         'class_main',
         'class_sub',
         'lore',
-        'arsenal',
+        'inventario',
+        'armas',
         'agi',
         'for',
         'int',
@@ -43,6 +54,27 @@ class Character extends Model
         'folego',
         'resistencia',
     ];
+
+    /**
+     * A tabela `fichas` tem colunas JSON antigas chamadas `mutations`,
+     * `bonuses` e `rituals` (migration 2026_04_14_042426). O Eloquent dá
+     * prioridade à COLUNA quando o nome coincide com a relação, então
+     * `$ficha->mutations` devolvia null em vez das mutações cadastradas.
+     * Aqui forçamos esses nomes a sempre usarem a relação.
+     */
+    private const RELATION_OVER_COLUMN = ['mutations', 'bonuses', 'rituals'];
+
+    public function getAttribute($key)
+    {
+        if (in_array($key, self::RELATION_OVER_COLUMN, true)) {
+            return $this->getRelationValue($key);
+        }
+        return parent::getAttribute($key);
+    }
+
+    // =========================================================
+    // Relações
+    // =========================================================
 
     public function user()
     {
@@ -79,6 +111,43 @@ class Character extends Model
         return $this->hasMany(Ritual::class, 'character_id');
     }
 
+    // =========================================================
+    // Armas (Arsenal) — sempre normalizadas
+    // =========================================================
+
+    public function getArmasAttribute($value): array
+    {
+        return DiceFormula::normalizeArmas($value);
+    }
+
+    public function setArmasAttribute($value): void
+    {
+        $armas = DiceFormula::normalizeArmas($value);
+        $this->attributes['armas'] = $armas ? json_encode($armas, JSON_UNESCAPED_UNICODE) : null;
+    }
+
+    /**
+     * Inventário em texto. Se a migration ainda não rodou, cai no legado
+     * `arsenal` (decodificando o JSON-string antigo).
+     */
+    public function getInventarioTextoAttribute(): string
+    {
+        if (array_key_exists('inventario', $this->attributes)) {
+            return trim((string) ($this->attributes['inventario'] ?? ''), "\r\n");
+        }
+
+        $legacy = $this->attributes['arsenal'] ?? '';
+        $decoded = json_decode((string) $legacy, true);
+        if (is_string($decoded)) {
+            return trim($decoded, "\r\n");
+        }
+        return is_array($decoded) ? '' : trim((string) $legacy, "\r\n");
+    }
+
+    // =========================================================
+    // Compartilhamento
+    // =========================================================
+
     public static function generateShareCode()
     {
         do {
@@ -99,5 +168,29 @@ class Character extends Model
     public function isResgatada()
     {
         return $this->is_resgatada;
+    }
+
+    /**
+     * Verificação de coluna com cache.
+     * Schema::hasColumn faz uma consulta ao information_schema do MySQL a
+     * cada chamada — em hospedagem compartilhada isso é lento. Guardamos o
+     * resultado por 1 dia (rode `php artisan cache:clear` após migrar).
+     */
+    public static function hasColumnCached(string $column): bool
+    {
+        static $memo = [];
+        if (array_key_exists($column, $memo)) {
+            return $memo[$column];
+        }
+
+        try {
+            return $memo[$column] = (bool) Cache::remember(
+                "schema:fichas:{$column}",
+                now()->addDay(),
+                fn () => Schema::hasColumn('fichas', $column) ? 1 : 0
+            );
+        } catch (\Throwable $e) {
+            return $memo[$column] = Schema::hasColumn('fichas', $column);
+        }
     }
 }

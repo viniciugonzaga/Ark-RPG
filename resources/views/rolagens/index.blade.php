@@ -628,8 +628,8 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
                         <input id="weapon-name"   type="text" placeholder="Nome da arma"      class="ark-input text-sm">
-                        <input id="weapon-hit"    type="text" placeholder="Acerto: 3d20+15"    class="ark-input text-sm">
-                        <input id="weapon-damage" type="text" placeholder="Dano: 6d12+15"      class="ark-input text-sm">
+                        <input id="weapon-hit"    type="text" placeholder="Acerto: 4d20+5"    class="ark-input text-sm" autocomplete="off">
+                        <input id="weapon-damage" type="text" placeholder="Dano: 3d12+3d6+2d8+5"      class="ark-input text-sm" autocomplete="off">
                     </div>
                     <button id="save-weapon-btn" class="btn-neon w-full">Definir arma</button>
 
@@ -726,6 +726,8 @@
         </div>
     </div>
 
+    {{-- Motor de fórmulas multi-dado (3d12+3d6+2d8+5), compartilhado com a ficha --}}
+    <script src="{{ asset('js/ark-dice.js') }}?v={{ config('ark.asset_version') }}"></script>
     <script>
         // ========== COMPONENTE 20 NATURAL ==========
         let extremeTimeout = null;
@@ -970,32 +972,22 @@
             }
         }
 
+        // Fórmulas com vários dados (ex.: 3d12+3d6+2d8+1d10+5) — public/js/ark-dice.js
         function parseDiceExpression(expr) {
-            const value = String(expr ?? '').trim();
-            if (!value) return null;
-            const match = value.match(/^([0-9]+)d([0-9]+)([+-][0-9]+)?$/i);
-            if (!match) return null;
-            const diceQty = parseInt(match[1], 10);
-            const diceSides = parseInt(match[2], 10);
-            const modifier = match[3] ? parseInt(match[3], 10) : 0;
-            if (!diceQty || !diceSides) return null;
-            return { diceQty, diceSides, modifier };
+            return window.ArkDice ? ArkDice.parse(expr) : null;
         }
 
-        function rollDiceExpression(expr, mode = 'damage') {
-            const parsed = parseDiceExpression(expr);
-            if (!parsed) throw new Error('Fórmula de dado inválida. Use algo como 3d20+15 ou 6d12+15.');
-            const rolls = [];
-            for (let i = 0; i < parsed.diceQty; i++) {
-                rolls.push(Math.floor(Math.random() * parsed.diceSides) + 1);
-            }
-            let total = 0;
-            if (mode === 'attack') {
-                total = Math.max(...rolls) + parsed.modifier;
-            } else {
-                total = rolls.reduce((sum, current) => sum + current, 0) + parsed.modifier;
-            }
-            return { total, rolls, modifier: parsed.modifier, mode, label: mode === 'attack' ? 'ATAQUE' : 'DANO' };
+        function rollDiceExpression(expr, mode = 'damage', multiplicador = 1) {
+            const r = ArkDice.roll(expr, mode === 'attack' ? 'attack' : 'damage', multiplicador);
+            return {
+                total: r.total,
+                rolls: r.rolls,
+                modifier: r.bonus,
+                mode,
+                natural20: r.natural20,
+                detalhe: ArkDice.describe(r),
+                label: mode === 'attack' ? 'ATAQUE' : 'DANO',
+            };
         }
 
         function renderArmas() {
@@ -1004,17 +996,27 @@
             if (!panel || !list) return;
 
             const arsenal = normalizeArsenal(selectedCharData?.arsenal || []);
-            if (!selectedCharId || !arsenal.length) {
+            // O painel aparece sempre que há ficha selecionada — antes ficava oculto
+            // quando a ficha não tinha armas, impedindo cadastrar a primeira.
+            if (!selectedCharId) {
                 panel.classList.add('hidden');
                 list.innerHTML = '';
                 return;
             }
 
             panel.classList.remove('hidden');
+            if (!arsenal.length) {
+                list.innerHTML = '<p class="text-xs text-gray-500 italic md:col-span-2">Nenhuma arma no arsenal desta ficha. Cadastre acima ou na edição da ficha.</p>';
+                return;
+            }
             list.innerHTML = arsenal.map((weapon, index) => {
                 const name   = escapeHtml(weapon?.name || 'Arma');
                 const hit    = escapeHtml(weapon?.hit  || '--');
                 const damage = escapeHtml(weapon?.damage || '--');
+                const mult   = parseInt(weapon?.multiplicador || 0, 10);
+                const critBtn = mult > 1 && weapon?.damage
+                    ? `<button data-weapon-index="${index}" data-weapon-action="crit" class="weapon-roll weapon-btn damage">Crítico x${mult}</button>` : '';
+                const meta = [weapon?.margem ? `Ameaça ${weapon.margem}${weapon.margem < 20 ? '–20' : ''}` : '', mult > 1 ? `x${mult}` : ''].filter(Boolean).join(' · ');
                 return `
                     <div class="weapon-card">
                         <div class="weapon-title">${name}</div>
@@ -1022,9 +1024,11 @@
                             <div>Acerto: <strong>${hit}</strong></div>
                             <div>Dano:   <strong>${damage}</strong></div>
                         </div>
-                        <div class="flex gap-2">
+                        ${meta ? `<div class="text-[10px] uppercase tracking-widest text-amber-300/80 mb-2">${escapeHtml(meta)}</div>` : ''}
+                        <div class="flex gap-2 flex-wrap">
                             <button data-weapon-index="${index}" data-weapon-action="attack" class="weapon-roll weapon-btn attack">Rolar Acerto</button>
                             <button data-weapon-index="${index}" data-weapon-action="damage" class="weapon-roll weapon-btn damage">Rolar Dano</button>
+                            ${critBtn}
                         </div>
                     </div>
                 `;
@@ -1042,20 +1046,21 @@
                         return;
                     }
                     try {
-                        const result = rollDiceExpression(expression, action === 'attack' ? 'attack' : 'damage');
-                        const label = action === 'attack' ? 'ACERTO' : 'DANO';
-                        const finalText = `${label} ${weapon.name.toUpperCase()}: ${result.total} (${result.rolls.join(', ')}${result.modifier !== 0 ? ` ${result.modifier >= 0 ? '+' : ''}${result.modifier}` : ''})`;
+                        const mult = action === 'crit' ? parseInt(weapon.multiplicador || 1, 10) : 1;
+                        const result = rollDiceExpression(expression, action === 'attack' ? 'attack' : 'damage', mult);
+                        const label = action === 'attack' ? 'ACERTO' : (action === 'crit' ? `CRÍTICO x${mult}` : 'DANO');
+                        const finalText = `${label} ${weapon.name.toUpperCase()}: ${result.total} (${result.detalhe})`;
 
                         animateDice3D(result.total);
                         const display = document.getElementById('dice-result-display');
                         display.classList.remove('hidden');
                         document.getElementById('total-result').innerText = result.total;
-                        document.getElementById('individual-rolls').innerText = `${label} - [${result.rolls.join(', ')}] ${result.modifier >= 0 ? '+' : ''}${result.modifier}`;
+                        document.getElementById('individual-rolls').innerText = `${label} · ${expression} → ${result.detalhe}${action === 'attack' ? ' (maior dado)' : ''}`;
 
                         saveToDB(finalText, null);
                         document.getElementById('history-dice').innerText = finalText;
 
-                        if (action === 'attack' && checkNatural20(result.rolls, 20)) {
+                        if (action === 'attack' && result.natural20) {
                             showExtremePopup();
                         }
                     } catch (error) {

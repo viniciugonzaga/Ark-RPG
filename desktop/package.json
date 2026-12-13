@@ -1,0 +1,14 @@
+{
+  "name": "ark-desktop",
+  "private": true,
+  "version": "3.0.0",
+  "description": "ARK RPG — versão software (Tauri) para Windows, macOS e Linux",
+  "scripts": {
+    "icons": "tauri icon ../public/icons/manifest-icon-512.maskable.png",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

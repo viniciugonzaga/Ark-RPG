@@ -1,8 +1,6 @@
-<nav x-data="{ open: false }" 
-     class="relative z-50 bg-black border-b border-cyan-500/30 shadow-[0_0_20px_rgba(0,242,255,0.15)] backdrop-blur-sm">
+<nav x-data="{ open: false }" class="ark-nav relative z-50">
 
-    <div class="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"
-         style="background-size: 200% 100%; animation: scanMove 3s linear infinite;"></div>
+    <div class="ark-nav-scan" aria-hidden="true"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -16,23 +14,23 @@
                 {{-- Links Desktop --}}
                 <div class="hidden space-x-1 sm:-my-px sm:ms-10 sm:flex">
                     @php
+                        // 'match' = padrões de rota que deixam o item ativo (inclui sub-páginas)
                         $links = [
-                            ['route' => 'home', 'label' => 'Início'],
-                            ['route' => 'regras', 'label' => 'Regras'],
+                            ['route' => 'home', 'label' => 'Início', 'match' => ['home']],
+                            ['route' => 'regras', 'label' => 'Regras', 'match' => ['regras', 'regras.*']],
                         ];
                         if (auth()->check()) {
-                            $links[] = ['route' => 'rolagens.index', 'label' => 'Rolagens'];
-                            $links[] = ['route' => 'fichas.index', 'label' => 'Fichas'];
+                            $links[] = ['route' => 'rolagens.index', 'label' => 'Rolagens', 'match' => ['rolagens.*']];
+                            $links[] = ['route' => 'fichas.index', 'label' => 'Fichas', 'match' => ['fichas.*']];
                             if (auth()->user()->cargo === 'mestre') {
-                                $links[] = ['route' => 'master.mesa', 'label' => 'Mesa'];
+                                $links[] = ['route' => 'master.mesa', 'label' => 'Mesa', 'match' => ['master.*']];
                             }
-                            $links[] = ['route' => 'session.entrar.form', 'label' => 'Entrar Sessão'];
+                            $links[] = ['route' => 'session.entrar.form', 'label' => 'Entrar Sessão', 'match' => ['session.*']];
                         }
                     @endphp
 
                     @foreach ($links as $link)
-                        <x-nav-link :href="route($link['route'])" :active="request()->routeIs($link['route'] . '*')" 
-                            class="relative px-4 py-3 text-sm font-medium tracking-[0.15em] uppercase transition-all duration-300 {{ request()->routeIs($link['route'] . '*') ? 'text-cyan-300' : 'text-gray-400 hover:text-cyan-300' }}">
+                        <x-nav-link :href="route($link['route'])" :active="request()->routeIs(...$link['match'])">
                             {{ $link['label'] }}
                         </x-nav-link>
                     @endforeach
@@ -41,7 +39,7 @@
                     @auth
                         @if($activeSession && $activeSession->master_user_id !== auth()->id())
                             <div class="flex items-center space-x-2 ml-2">
-                                <x-nav-link :href="route('rolagens.index')" class="text-yellow-300 border-yellow-500/30">
+                                <x-nav-link :href="route('rolagens.index')" class="is-session">
                                     Em Sessão: {{ $activeSession->session_code }}
                                 </x-nav-link>
                                 <form method="POST" action="{{ route('session.sair') }}" class="inline">
@@ -53,7 +51,7 @@
                         {{-- Sessão ativa do mestre --}}
                         @if($activeSession && $activeSession->master_user_id === auth()->id())
                             <div class="flex items-center space-x-2 ml-2">
-                                <x-nav-link :href="route('master.sessao', $activeSession->session_code)" class="text-purple-300 border-purple-500/30">
+                                <x-nav-link :href="route('master.sessao', $activeSession->session_code)" class="is-master">
                                     Minha Mesa: {{ $activeSession->session_code }}
                                 </x-nav-link>
                                 <form method="POST" action="{{ route('master.encerrar.mesa', $activeSession->session_code) }}" onsubmit="return confirm('Encerrar a mesa?')">
@@ -71,10 +69,10 @@
                 @auth
                     <x-dropdown align="right" width="56">
                         <x-slot name="trigger">
-                            <button class="group inline-flex items-center px-4 py-1.5 border rounded-full text-xs font-bold uppercase border-cyan-500/40 text-gray-300 hover:text-cyan-200 shadow-[0_0_15px_rgba(0,242,255,0.8)] focus:outline-none">
+                            <button class="ark-nav-profile group inline-flex items-center px-4 py-1.5 border rounded-full text-xs font-bold uppercase focus:outline-none">
                                 <div class="w-8 h-8 rounded-full border border-cyan-500/50 overflow-hidden mr-2">
                                    @if(Auth::user()->foto)
-                                      <img src="{{ route('media.show', Auth::user()->foto) }}" class="w-full h-full object-cover">
+                                      <img src="{{ route('media.show', Auth::user()->foto) }}" alt="" class="w-full h-full object-cover" decoding="async">
                                    @else
                                       <div class="w-full h-full bg-cyan-900/50 flex items-center justify-center">
                                         <span class="text-sm text-cyan-300">{{ substr(Auth::user()->name, 0, 1) }}</span>
@@ -118,7 +116,7 @@
     <div x-show="open" x-transition class="sm:hidden bg-black/95 border-t border-cyan-500/30">
         <div class="pt-2 pb-3 space-y-1">
             @foreach ($links as $link)
-                <x-responsive-nav-link :href="route($link['route'])" :active="request()->routeIs($link['route'] . '*')">
+                <x-responsive-nav-link :href="route($link['route'])" :active="request()->routeIs(...$link['match'])">
                     {{ $link['label'] }}
                 </x-responsive-nav-link>
             @endforeach
@@ -144,6 +142,7 @@
                 </div>
                 <div class="mt-3 space-y-1">
                     <x-responsive-nav-link :href="route('perfil')">Meu Perfil</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="request()->fullUrlWithQuery(['view' => 'mobile'])">📱 Usar versão mobile</x-responsive-nav-link>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-red-400">Sair</x-responsive-nav-link>
@@ -159,9 +158,3 @@
     </div>
 </nav>
 
-<style>
-    @keyframes scanMove {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
-    }
-</style>

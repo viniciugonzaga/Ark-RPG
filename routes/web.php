@@ -10,6 +10,7 @@ use App\Http\Controllers\MasterController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\DinoController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 // =====================================================
@@ -86,27 +87,71 @@ Route::middleware(['auth'])->prefix('sessao')->name('session.')->group(function 
 });
 
 // =====================================================
-// ROTAS DE TESTE
+// MANUTENÇÃO (somente usuário logado com cargo "mestre")
+// Úteis na Hostinger quando não há acesso SSH.
 // =====================================================
-Route::get('/criar-link-storage', function () {
-    try {
-        Artisan::call('storage:link');
-        return '✅ Link simbólico do storage criado com sucesso!';
-    } catch (\Exception $e) {
-        return '❌ Erro: ' . $e->getMessage();
-    }
-});
+Route::middleware(['auth'])->group(function () {
+    $soMestre = function () {
+        abort_unless(auth()->user()?->cargo === 'mestre', 403, 'Apenas mestres podem executar manutenção.');
+    };
 
-Route::get('/limpar-cache', function () {
-    try {
-        Artisan::call('optimize:clear');
-        return '✅ Cache do Laravel limpo com sucesso!';
-    } catch (\Exception $e) {
-        return '❌ Erro: ' . $e->getMessage();
-    }
-});
-Route::get('/test-419', function () {
-    throw new \Illuminate\Session\TokenMismatchException();
+    Route::get('/criar-link-storage', function () use ($soMestre) {
+        $soMestre();
+        try {
+            Artisan::call('storage:link');
+            return '✅ Link simbólico do storage criado com sucesso!';
+        } catch (\Exception $e) {
+            return '❌ Erro: ' . $e->getMessage();
+        }
+    });
+
+    Route::get('/limpar-cache', function () use ($soMestre) {
+        $soMestre();
+        try {
+            Artisan::call('optimize:clear');
+            return '✅ Cache do Laravel limpo com sucesso!';
+        } catch (\Exception $e) {
+            return '❌ Erro: ' . $e->getMessage();
+        }
+    });
+
+    // Mostra quais migrations já rodaram e quais estão pendentes (não altera nada).
+    Route::get('/manutencao/status', function () use ($soMestre) {
+        $soMestre();
+        Artisan::call('migrate:status');
+        $status = Artisan::output();
+        Artisan::call('about');
+        return response('<pre>' . e($status) . PHP_EOL . e(Artisan::output()) . '</pre>');
+    });
+
+    // Recria os caches de configuração, rotas e telas (deixa o site mais rápido).
+    // Use depois de cada atualização, DEPOIS do /manutencao/migrar.
+    Route::get('/manutencao/otimizar', function () use ($soMestre) {
+        $soMestre();
+        try {
+            Artisan::call('optimize:clear');
+            Artisan::call('config:cache');
+            Artisan::call('route:cache');
+            Artisan::call('view:cache');
+            return response('<pre>✅ Caches recriados (config, rotas e telas).</pre>');
+        } catch (\Throwable $e) {
+            Artisan::call('optimize:clear');
+            return response('<pre>❌ Erro: ' . e($e->getMessage()) . PHP_EOL . 'Caches limpos para o site continuar funcionando.</pre>', 500);
+        }
+    });
+
+    // Roda as migrations pendentes (ex.: título/arsenal/inventário da v3) sem SSH.
+    Route::get('/manutencao/migrar', function () use ($soMestre) {
+        $soMestre();
+        try {
+            Artisan::call('migrate', ['--force' => true]);
+            $out = Artisan::output();
+            Artisan::call('optimize:clear');
+            return response('<pre>✅ Migrations executadas' . PHP_EOL . PHP_EOL . e($out) . '</pre>');
+        } catch (\Throwable $e) {
+            return response('<pre>❌ Erro: ' . e($e->getMessage()) . '</pre>', 500);
+        }
+    });
 });
 
 Route::get('/ping', function () {

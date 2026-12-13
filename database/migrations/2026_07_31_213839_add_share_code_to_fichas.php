@@ -9,7 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('fichas', function (Blueprint $table) {
-            $table->string('share_code')->unique()->nullable()->after('user_id');
+            // Idempotente: no banco de produção a coluna já foi criada manualmente
+            if (!Schema::hasColumn('fichas', 'share_code')) {
+                $table->string('share_code')->unique()->nullable()->after('user_id');
+            }
         });
     }
 
