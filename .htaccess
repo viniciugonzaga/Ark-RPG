@@ -1,0 +1,23 @@
+# =============================================================================
+# ARK RPG — .htaccess da RAIZ do projeto (deploy pelo Git da Hostinger)
+# A Hostinger instala o repositório dentro do public_html. Este arquivo manda
+# todo acesso para a pasta public/, que é a única que deve ficar exposta.
+# .env, vendor/, storage/, app/ etc. nunca são servidos.
+# =============================================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # HTTPS: ative em hPanel → Segurança → SSL → "Forçar HTTPS"
+    # (feito aqui poderia gerar redirecionamento em loop atrás do proxy da Hostinger)
+
+    # Tudo vai para public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Proteção extra caso o mod_rewrite esteja desligado
+<FilesMatch "^(\.env.*|composer\.(json|lock)|package(-lock)?\.json|artisan|deploy\.sh|phpunit\.xml|vite\.config\.js)$">
+    Require all denied
+</FilesMatch>
